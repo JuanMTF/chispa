@@ -1,0 +1,22 @@
+{
+  "name": "chispa",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview",
+    "captura": "node herramientas/captura.mjs",
+    "desplegar": "node herramientas/desplegar.mjs"
+  },
+  "dependencies": {
+    "@types/three": "^0.187.0",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "puppeteer": "^25.19.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.0"
+  }
+}

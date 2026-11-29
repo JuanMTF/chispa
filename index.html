@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- Icono vacío: sin esto el navegador pide /favicon.ico, recibe un 404 y
+         la captura del paso 6 sale con un error que no es de verdad. -->
+    <link rel="icon" href="data:," />
+    <title>Chispa</title>
+  </head>
+  <body>
+    <!-- Lienzo del juego: Three.js cuelga su canvas de aquí (paso 4). -->
+    <div id="app"></div>
+    <!-- Contador de fps: cuenta frames, no pasos de lógica (paso 5). -->
+    <div id="fps">… fps</div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

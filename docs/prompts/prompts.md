@@ -1,0 +1,309 @@
+# Prompts clave del proyecto
+
+Registro de los prompts de IA usados en el juego **Proyecto 3 · Chispa**.
+Formato tomado del proyecto `cli-tareas` (`src/tareas/docs/prompts.md`).
+
+## Cómo se rellena
+
+Un bloque por prompt, en orden cronológico, copiando esta estructura:
+
+```markdown
+## AAAA-MM-DD Título breve de lo que se pedía
+
+**Herramienta:** OpenCode · modelo (ej.: MiMo-V2.6-Flash Free · GLM-5.3-Flash)
+
+**Prompt del plan (agente Build):**
+[El texto tal cual se le pegó al agente, o una descripción si era largo]
+
+**Qué corregí del plan:**
+[Qué cambió tras ver la respuesta / qué preguntas hizo la IA y qué se le contestó]
+
+**Diffs que rechacé o deshice (/undo) y por qué:**
+[Ninguno | qué se deshizo y el motivo]
+
+**Funcionaba a la primera:** sí / no
+[Si no: qué fallo le expliqué]
+
+**Qué aprendí:**
+[La lección para la próxima vez]
+```
+
+**Reglas de la casa:**
+
+- Si el prompt viene del profesor, indicarlo: *«prompt referido de Edu»*.
+- Si hubo errores de terminal, pegarlos enteros: son los que hacen avanzar.
+- Un prompt que no funciona también se registra: sirve para no repetirlo.
+
+## Registro
+
+### 2026-11-28 Entrevista de diseño: preguntas y respuestas para el documento de diseño
+
+**Herramienta:** OpenCode · MiMo-V2.6-Flash Free
+
+**Prompt del plan (agente Build):**
+Me gusta tu idea pero creo que debemos ver primero las otras sesiones abiertas…
+hazme preguntas de cada idea que has tenido con una breve descripción y te
+respondo y con eso lo rellenas en diseño.md. (Pedí 6+3 preguntas en tres tandas
+con opciones; el usuario contestó en el chat.)
+
+**Qué corregí del plan:**
+- P1 (premisa): pidió una mezcla de «recuperar energía» + «sobrevivir con la
+  chispa» y montó la historia: terremoto + tsunami, Luciérnaga (bueno), Relámpago
+  (malo), antena sin batería, el niño, el dron gigante.
+- P1 (segunda tanda): pidió explicarle las 4 opciones antes de elegir → eligió
+  **B: la antena ya en el hito 1**.
+- P2: victoria = primero en llegar a la antena; gana Luciérnaga → salvan todos,
+  gana Relámpago → ciudad inundada para siempre.
+- P3: le gustó la embestida pero con **pelea al agarrarse** y **3-4 vidas**.
+- P4: eligió **batería = vida** (se cuadra con la sesión 4).
+- P5: sin reloj; el edificio se hunde; **niveles empezando por los 2 últimos**,
+  ampliable en Navidad.
+- P6: 3 rivales diferenciados + **meta 8-10 en red**.
+- P7: controles tal cual el curso.
+
+**Diffs que rechacé o deshice (/undo) y por qué:**
+Ninguno. Sí marqué tres choques con el filtro de alcance del profesor (varios
+escenarios, personalizar robots, número de jugadores) y quedaron anotados en
+`diseno.md` §5.
+
+**Funcionaba a la primera:** sí
+No hubo código: solo preguntas y redacción del diseño.
+
+**Qué aprendí:**
+Desglosar las respuestas del usuario en el formato del curso (hito 1 / v1.0 /
+fuera) ayuda a no prometer alcance de más; las decisiones nuevas se apuntan en
+`adr.md` con su número y fecha.
+
+### 2026-11-28 Guías de sesión 01-04 desde el aula del profesor
+
+**Herramienta:** OpenCode · MiMo-V2.6-Flash Free
+
+**Prompt del plan (agente Build):**
+Repásame esta sesión y mira los pasos y realiza solo la guía, no programes nada
++ enlaces a sesion-01/02/03/04 de aulaenlanube.com → crear
+`docs/check/sesion-0N.md` con checklist, prompts, decisiones y tropiezos.
+
+**Qué corregí del plan:**
+Nada: 4 guías creadas a partir de las páginas del curso.
+
+**Diffs que rechacé o deshice (/undo) y por qué:**
+Ninguno (solo documentación).
+
+**Funcionaba a la primera:** sí
+
+**Qué aprendí:**
+El formato de guía (resultado al acabar · N pasos · prompts · decisiones ·
+laboratorio · comprobarlo · tropiezos) es el mismo en las 4 sesiones y sirve de
+esqueleto para las 5-8 cuando se publiquen.
+
+### 2026-11-28 Sesión 1 · Proyecto, escena y bucle (pasos 2, 4 y 5)
+
+**Herramienta:** OpenCode · MiMo-V2.6-Flash Free
+
+**Prompt del plan (agente Build):**
+Los dos prompts del curso (sesión 1), pegados tal cual:
+1. «Lee docs/diseno.md. Monta un proyecto Vite + TypeScript + Three.js con una
+   escena mínima: suelo con rejilla, un cubo que gira con sombra y OrbitControls.
+   Separa la escena (src/mundo/escena.ts) del bucle (src/nucleo/bucle.ts).»
+2. «El bucle tiene que tener un paso fijo de 1/60 s para la lógica y otro para
+   pintar. Explícame en un comentario por qué.»
+(Y mis órdenes: «realiza el paso 2/4/5… documenta… ordena carpetas».)
+
+**Qué corregí del plan:**
+- Paso 2: NO usé `npm create vite` (borraría o chocaría con `docs/`, `AGENTS.md`
+  y `CLAUDE.md`); monté los ficheros a mano con el mismo resultado.
+- `vite.config.ts` lleva `base: "./"` desde el principio (tropiezo de la sesión
+  1 sobre publicar en subcarpeta).
+- Añadí un tope de pasos por frame (`maxPasosPorFrame`) que el curso no
+  menciona, para evitar la tormenta de pasos.
+
+**Diffs que rechacé o deshice (/undo) y por qué:** Ninguno.
+
+**Funcionaba a la primera:** sí — `npm run build` en verde: tsc estricto +
+vite (11 módulos, 512 ms). Aviso de chunk >500 kB por three.js: se acepta
+(normal en juegos 3D; si preocupa, se mira en la sesión 7).
+
+**Qué aprendí:** separar escena y bucle desde el día uno hace que el bucle no
+se entere de qué dibuja (el multijugador de las sesiones 5-6 lo agradecerá);
+todos los números a `config.ts` desde el principio; comprobar `node -v` antes
+de montar nada.
+
+### 2026-11-28 Paso 3 · Instrucciones para el agente (`AGENTS.md` y `CLAUDE.md`)
+
+**Herramienta:** OpenCode · MiMo-V2.6-Flash Free
+
+**Prompt del plan (agente Build):**
+Orden mía: crear las instrucciones que leerá el agente al empezar cada
+conversación — `AGENTS.md` con stack, estructura, órdenes, «lo que no se toca»,
+normas y código limpio, y `CLAUDE.md` que solo lo importa—. **No conservo el
+texto literal** de esa conversación, así que va la descripción. El curso no da
+prompt para este paso (solo para los 4, 5 y 6). Fechas de los ficheros:
+`CLAUDE.md` 18:02, `AGENTS.md` 22:32.
+
+**Qué corregí del plan:**
+- Sin incidencias documentadas. Lo que sí se puede verificar hoy: `CLAUDE.md`
+  son 215 bytes que solo dicen «lee `AGENTS.md` y sigue sus reglas», así que no
+  hay dos versiones que se puedan desincronizar.
+- `AGENTS.md` lleva un bloque **«Estado real del código (verificado)»** con las
+  órdenes que existen y las que **no** aún. Aprovechado el 2026-11-29: antes de
+  prometer nada con el despliegue miré `package.json` en vez de dar por buena
+  la lista del documento.
+
+**Diffs que rechacé o deshice (/undo) y por qué:** Ninguno (no consta).
+
+**Funcionaba a la primera:** sí, sin incidencias anotadas. Señal de que
+funciona: el 2026-11-29, al revisar el código, ninguna de las órdenes que usé
+estaba inventada.
+
+**Qué aprendí:** las instrucciones para el agente se escriben **después** de
+que el código exista, no al principio: el bloque «estado real» solo sirve si
+alguien lo ha verificado fichero por fichero.
+
+### 2026-11-28 Sesión 1 · Los ojos del agente (paso 6)
+
+**Herramienta:** OpenCode · MiMo-V2.6-Flash Free
+
+**Prompt del plan (agente Build):**
+Prompt referido de Edu (sesión 1): «Hazme una herramienta que abra el juego en
+Chromium sin pantalla y guarde una captura, para que puedas ver lo que has
+hecho.» (Más mi orden: «paso 6».)
+
+**Qué corregí del plan:**
+- Primero el algoritmo (4 pasos: instalar `puppeteer` → crear
+  `herramientas/captura.mjs` → probarlo mirando la foto → documentar).
+- El script arranca él solo `npm run dev` si no hay servidor y lo mata al
+  terminar (`taskkill /T` en Windows), para que la orden suelta funcione.
+- **La primera foto salió en blanco**: el HTML cargaba pero el JS no había
+  llegado a correr. Le añadí diagnóstico (errores de JS, consola, respuestas
+  ≥400 y espera explícita del lienzo `#app canvas`) y desde entonces la foto
+  sale bien y el fallo se ve de un vistazo.
+- El único 404 era el `/favicon.ico` → `<link rel="icon" href="data:,">`.
+- Error mío corregido: el evento de Puppeteer es `response`, no `respuesta`
+  (en `.mjs` no hay tipos que lo delaten).
+
+**Diffs que rechacé o deshice (/undo) y por qué:**
+Ninguno. Sí silencié la salida de `taskkill`: se quejaba de procesos ya muertos
+y ensuciaba la terminal.
+
+**Funcionaba a la primera:** no — la primera captura salió en blanco
+(2026-11-28). Probable causa: se fotografió antes de que Vite terminara de
+pre-empaquetar `three` en la primera carga; la solución fue esperar al lienzo
+en vez de dormir un rato. Verificado después: capturas seguidas a 3 s y a 6 s
+con el cubo, la rejilla, la sombra y el HUD de fps (12-15 fps por SwiftShader).
+
+**Qué aprendí:** dormir N segundos no garantiza que la página haya terminado:
+hay que esperar a un **elemento concreto** (`#app canvas`); una herramienta de
+captura vale si además dice **por qué** falló (consola, JS, recursos caídos);
+y en `.mjs` no hay TypeScript, así que conviene comprobar los nombres de la API.
+
+### 2026-11-29 Revisión de código de la sesión 1
+
+**Herramienta:** OpenCode · MiMo-V2.6-Flash Free
+
+**Prompt del plan (agente Build):** Prompt del revisor («You are a code
+reviewer…») más mi orden: revisar el código del proyecto entero. Como el repo
+**no está inicializado en git**, no hubo diff: se revisó todo el árbol. El
+usuario pidió solo revisar —no corregir—, así que se entregó un informe y **no
+se tocó ningún fichero de código**.
+
+**Qué corregí del plan:** Nada que corregir, porque no se cambió nada. Los 5
+hallazgos entregados, por severidad:
+
+1. **Media —** `pararServidor()` (`herramientas/captura.mjs:107`): en POSIX
+   `process.kill(pid)` lanza `ESRCH` si el proceso ya ha muerto solo; en
+   Windows no. El aviso depende del sistema operativo.
+2. **Media —** `servidorListo()` acepta **cualquier** servidor que escuche en el
+   5173: si ya había algo arrancado, la captura fotografía eso y no el juego.
+3. **Media —** el frustum de la sombra no cubre el suelo entero: mira ±20 y el
+   escenario llega a ±28 en X y ±22,8 en Z (`src/mundo/escena.ts:52-58`), así
+   que las esquinas quedan sin sombra.
+4. **Baja —** `@types/three` está en `dependencies` y no en `devDependencies`.
+5. **Baja —** cámara y sol con números sueltos en `escena.ts` en vez de vivir
+   en `src/config.ts` (norma de `AGENTS.md`: los números van a config).
+
+También quedaron anotados como «no es un bug» el aviso de chunk >500 kB (es
+three.js) y el hecho de que no hay git todavía.
+
+**Diffs que rechacé o deshice (/undo) y por qué:** Ninguno: la entrega fue un
+informe.
+
+**Funcionaba a la primera:** sí. `npm run build` y `npx tsc --noEmit` en verde
+antes de revisar, así que los hallazgos son de lectura, no de compilación.
+
+**Qué aprendí:** revisar sin git obliga a mirar **fechas y contenidos** para
+reconstruir el orden de trabajo; y un informe de revisión solo vale si distingue
+lo que **hay que arreglar** de lo que es **estilo**, o se acaba tocando código
+que no tocaba.
+
+### 2026-11-29 Paso 7 · Publicar en el servidor del centro
+
+**Herramienta:** OpenCode · MiMo-V2.6-Flash Free
+
+**Prompt del plan (agente Build):**
+Prompt referido de Edu (paso 7 de la sesión 1, que en `docs/check/sesion-01.md`
+no tiene prompt propio, solo los pasos 4, 5 y 6): «Con `npm run desplegar`, el
+juego está en el servidor del centro desde la sesión 1, aunque solo sea un
+cubo.» (Más mi orden: «paso 7».) El texto salió de la portada del proyecto en
+aulaenlanube.com, no de la guía de la sesión.
+
+**Qué corregí del plan:**
+- Antes de escribir nada, buscar **dónde** se publica: en la portada del curso
+  está la URL `https://titan/juegos/chispa/`. TITAN es el servidor interno del
+  centro y solo se ve con cable y dentro del instituto. Sin eso, el script
+  habría sido una suposición.
+- Tres preguntas antes de tocar nada (método de subida / ruta real / alcance):
+  SSH con clave ya puesta, ruta desconocida y «solo se sube con cable en el
+  instituto». Eso quedó escrito en la cabecera del script y en los mensajes de
+  error, no solo en la conversación.
+- Tres defectos visibles en la primera prueba del modo lista:
+  1. aviso `DEP0190` de Node por pasar `args` junto a `shell: true` → la orden
+     fija `npm run build` ahora se pasa como texto;
+  2. `formatearBytes` dividía dos veces: el JS de 558 kB salía «0,5 kB»;
+  3. el destino se enseñaba como `titan:/` cuando la ruta aún no estaba →
+     ahora `titan:<ruta pendiente>`.
+- Correcciones al releer el fichero: se me quedó una función a medio hacer
+  (`entradasDeSalida`, que devolvía `null`) y la borré antes de darlo por bueno;
+  a `ssh` le había puesto un `timeout` de proceso que habría matado la
+  ejecución si la clave pidiera passphrase, y pasó a `ConnectTimeout` (espera a
+  la red, no a mí); la detección del certificado del centro mira el código Y el
+  texto, porque los códigos reales de Node (`UNABLE_TO_VERIFY_LEAF_SIGNATURE`)
+  no siempre contienen «certificate».
+- Dejé `RUTA_REMOTA` vacía y marcada con «▼▼ RELLENAR ▼▼» en la línea 39: es lo
+  único que no puedo saber yo. El script se para con código de salida 1 y dice
+  qué poner y cómo descubrirla (`ssh titan 'ls /var/www'`).
+
+**Diffs que rechacé o deshice (/undo) y por qué:** Ninguno.
+
+**Funcionaba a la primera:** a medias. `npm run desplegar -- --lista` compila y
+lista los 3 ficheros (546,7 kB) sin tocar el servidor, pero con los tres
+defectos de arriba, visibles en la salida. La subida real NO se ha probado:
+`titan` no resuelve fuera de la red del centro. Verificado: `node --check`
+limpio, `npm run build` en verde y código de salida 1 con mensaje claro cuando
+falta la ruta.
+
+**Qué aprendí:** buscar primero en la web del curso dónde acaba el juego (la
+URL estaba en la portada del proyecto, no en la sesión); las credenciales nunca
+van al script — `ssh`/`scp` con la clave que ya haya puesta —; un script de
+despliegue se prueba también por su **camino de error**, porque el camino bueno
+solo funciona en el instituto; y antes de dar por bueno un fichero, releerlo
+entero: las tres primeras lecturas no vieron ni la función a medio hacer ni el
+timeout.
+
+<!-- Los prompts se van añadiendo a partir de aquí, en orden cronológico. -->
+
+## Pendientes de registrar
+
+Primeros prompts previstos (los de la sesión 1, listos para copiar desde
+`docs/check/sesion-01.md`):
+
+1. ~~**La escena** — montar Vite + TS + Three.js con suelo, cubo y OrbitControls.~~ ✅ registrado (2026-11-28)
+2. ~~**El bucle** — paso fijo de 1/60 s y dibujo aparte.~~ ✅ registrado (2026-11-28)
+3. ~~**Los ojos del agente** — `herramientas/captura.mjs` sin pantalla.~~ ✅ registrado (2026-11-28)
+
+Y los de las guías de sesión:
+
+4. **El guion de Blender** — `azotea.py` → `azotea.glb` (sesión 2).
+5. **La carga del GLB** por `userData` (sesión 2).
+6. **La textura en canvas** y **el cielo** (sesión 2).
+7. **Mirar antes de escribir** (`robot.glb`), **Personaje**, **Entrada**, **Cámara** (sesión 3).
+8. **Rapier**, **las reglas puras**, **los rivales**, **simular 60 s** (sesión 4).

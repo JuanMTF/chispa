@@ -1,0 +1,12 @@
+# Dependencias y compilación
+node_modules/
+dist/
+
+# Entorno: nunca se suben secretos
+.env
+.env.*
+*.local
+
+# Sistema
+*.log
+Thumbs.db
