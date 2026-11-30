@@ -1,5 +1,6 @@
-// La escena (sesión 1, paso 4): las cuatro piezas que necesita cualquier escena
-// de Three.js para verse, más el suelo con rejilla, el cubo y OrbitControls.
+// La escena: las piezas que necesita cualquier escena de Three.js para verse
+// (sesión 1) más la cámara que da vueltas alrededor de la azotea (sesión 2).
+// El cubo, el suelo y la rejilla de la sesión 1 los sustituye la azotea.
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { config } from "../config";
@@ -10,7 +11,6 @@ export interface Escena {
   camara: THREE.PerspectiveCamera;
   renderizador: THREE.WebGLRenderer;
   controles: OrbitControls;
-  cubo: THREE.Mesh;
 }
 
 /**
@@ -34,7 +34,7 @@ export function crearEscena(contenedor: HTMLElement): Escena {
     config.cerca, // solo se dibuja lo que queda entre los dos planos
     config.lejos,
   );
-  camara.position.set(0, 6, 12);
+  camara.position.set(20, 14, 26); // vista de tres cuartos sobre la azotea
 
   // La escena y su fondo (tono oscuro, pero las piezas iluminadas no se ven negras).
   const escena = new THREE.Scene();
@@ -46,46 +46,25 @@ export function crearEscena(contenedor: HTMLElement): Escena {
 
   // 4 · EL SOL CON SOMBRAS: rayos paralelos desde una dirección → da volumen.
   const sol = new THREE.DirectionalLight(0xffffff, config.sol);
-  sol.position.set(8, 14, 6);
+  sol.position.set(...config.solPosicion);
   sol.castShadow = true;
-  // La sombra tiene que cubrir toda la rejilla para que no se corte por los bordes.
+  // El mapa de sombras tiene que cubrir la azotea entera (la isla llega a
+  // 24 m del centro): si es más pequeño, las sombras se cortan en el borde.
   sol.shadow.mapSize.set(2048, 2048);
-  sol.shadow.camera.left = -config.rejillaLado;
-  sol.shadow.camera.right = config.rejillaLado;
-  sol.shadow.camera.top = config.rejillaLado;
-  sol.shadow.camera.bottom = -config.rejillaLado;
+  sol.shadow.camera.left = -config.sombraLado;
+  sol.shadow.camera.right = config.sombraLado;
+  sol.shadow.camera.top = config.sombraLado;
+  sol.shadow.camera.bottom = -config.sombraLado;
   sol.shadow.camera.near = 1;
   sol.shadow.camera.far = 60;
   sol.shadow.bias = -0.0005; // evita el ruido de sombra («acne»)
-
-  // Suelo que recibe la sombra del cubo (sin él, la sombra no se ve en la rejilla).
-  const suelo = new THREE.Mesh(
-    new THREE.PlaneGeometry(config.sueloLado, config.sueloLado),
-    new THREE.MeshStandardMaterial({ color: 0x9aa4b2 }),
-  );
-  suelo.rotation.x = -Math.PI / 2; // de parado a tumbado
-  suelo.receiveShadow = true;
-
-  // La rejilla encima del suelo, a ras (1 celda = 1 unidad).
-  const rejilla = new THREE.GridHelper(
-    config.rejillaLado,
-    config.rejillaLado,
-    0x4a5568,
-    0x2d3748,
-  );
-  rejilla.position.y = 0.01;
-
-  // El protagonista de la sesión 1: un cubo con sombra, a 1 de altura (descansa en el suelo).
-  const cubo = new THREE.Mesh(
-    new THREE.BoxGeometry(2, 2, 2),
-    new THREE.MeshStandardMaterial({ color: 0xf6ad55 }), // ámbar «chispa»
-  );
-  cubo.position.y = 1;
-  cubo.castShadow = true;
+  // Compensa el sesgo en caras de canto: sin él, la torre sale rayada.
+  sol.shadow.normalBias = 0.02;
 
   // OrbitControls: la cámara que se mueve con el ratón (clic para capturarlo).
+  // Mira al centro de la azotea, un poco por encima de la cubierta (y = 0).
   const controles = new OrbitControls(camara, renderizador.domElement);
-  controles.target.set(0, 1, 0); // mira al centro del cubo
+  controles.target.set(0, 1, 0);
   controles.enableDamping = true; // movimiento con retardo, más suave
 
   // Al cambiar el tamaño de la ventana hay que recalcular el aspecto:
@@ -97,7 +76,7 @@ export function crearEscena(contenedor: HTMLElement): Escena {
   };
   window.addEventListener("resize", alRedimensionar);
 
-  escena.add(relleno, sol, suelo, rejilla, cubo);
+  escena.add(relleno, sol);
 
-  return { escena, camara, renderizador, controles, cubo };
+  return { escena, camara, renderizador, controles };
 }

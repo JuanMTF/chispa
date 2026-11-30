@@ -14,10 +14,10 @@
 
 `herramientas/blender/azotea.py` construye la azotea y la exporta a `public/modelos/azotea.glb`: 350 kB, unos 4 200 triángulos.
 
-- [ ] Crear el guion `herramientas/blender/azotea.py` (bpy + bmesh)
-- [ ] Las medidas como constantes arriba
-- [ ] Exportar a `public/modelos/azotea.glb`
-- [ ] Comprobar que incluye: la cubierta octogonal, la tarima central, dos terrazas con rampa, la torre con su ascensor, una isla con puente, pilares, cajas, muretes, los muelles y el decorado
+- [x] Crear el guion `herramientas/blender/azotea.py` (bpy + bmesh)
+- [x] Las medidas como constantes arriba
+- [x] Exportar a `public/modelos/azotea.glb`
+- [x] Comprobar que incluye: la cubierta octogonal, la tarima central, dos terrazas con rampa, la torre con su ascensor, una isla con puente, pilares, cajas, muretes, los muelles y el decorado
 
 Regla: el agente **escribe y corrige el guion, pero no mueve vértices con el ratón**. Las medidas quedan a la vista y en git se ve qué cambió.
 
@@ -27,9 +27,9 @@ Regla: el agente **escribe y corrige el guion, pero no mueve vértices con el ra
 
 Cada objeto lleva en sus propiedades lo que el juego necesita saber. Al exportar con «extras», llegan a Three.js en `userData`.
 
-- [ ] **`colision`** — el objeto choca: entra en las físicas
-- [ ] **`tipo`** — un punto especial: aparición, chispa, turbo, muelle…
-- [ ] **`altura`** — y cualquier otro dato que el juego necesite
+- [x] **`colision`** — el objeto choca: entra en las físicas
+- [x] **`tipo`** — un punto especial: aparición, chispa, turbo, muelle…
+- [x] **`altura`** — y cualquier otro dato que el juego necesite
 
 ---
 
@@ -37,12 +37,12 @@ Cada objeto lleva en sus propiedades lo que el juego necesita saber. Al exportar
 
 `src/mundo/azotea.ts` lee el GLB, activa sombras, reparte las texturas y devuelve las marcas:
 
-- [ ] apariciones
-- [ ] chispa
-- [ ] turbos
-- [ ] muelles (objeto)
-- [ ] ascensor
-- [ ] No buscar objetos por nombre: usar `userData`
+- [x] apariciones
+- [x] chispa
+- [x] turbos
+- [x] muelles (objeto)
+- [x] ascensor
+- [x] No buscar objetos por nombre: usar `userData`
 
 ---
 
@@ -52,10 +52,10 @@ Cada objeto lleva en sus propiedades lo que el juego necesita saber. Al exportar
 
 Capas de una textura:
 
-- [ ] **Sin textura** — un solo color para toda la malla
-- [ ] **Mapa de color** — imagen pegada a la malla; las coordenadas UV dicen dónde
-- [ ] **Mapa de normales** — relieve falso: la luz reacciona como si las juntas estuvieran hundidas
-- [ ] **Mapa de rugosidad** — qué zonas brillan y cuáles no: la baldosa sí, la junta no
+- [x] **Sin textura** — un solo color para toda la malla
+- [x] **Mapa de color** — imagen pegada a la malla; las coordenadas UV dicen dónde
+- [x] **Mapa de normales** — relieve falso: la luz reacciona como si las juntas estuvieran hundidas
+- [x] **Mapa de rugosidad** — qué zonas brillan y cuáles no: la baldosa sí, la junta no
 
 ---
 
@@ -63,9 +63,9 @@ Capas de una textura:
 
 `src/mundo/cielo.ts`:
 
-- [ ] Cúpula con degradado
-- [ ] Niebla del color del horizonte
-- [ ] 48 nubes en **una sola llamada de dibujo** (instancias)
+- [x] Cúpula con degradado
+- [x] Niebla del color del horizonte
+- [x] 48 nubes en **una sola llamada de dibujo** (instancias)
 
 Concepto: cientos de copias en una llamada — si son copias de la misma malla, van todas en una llamada (900 árboles sueltos = la CPU no da abasto; 1 malla instanciada = una sola llamada).
 
@@ -73,9 +73,9 @@ Concepto: cientos de copias en una llamada — si son copias de la misma malla, 
 
 ## Paso 6 · La luz
 
-- [ ] **Un sol con sombras** que cubra toda la azotea (direccional)
-- [ ] **Luz de relleno** (ambiente) — sin exagerar, tapaba las sombras
-- [ ] **Mapa de entorno** para que lo metálico refleje algo
+- [x] **Un sol con sombras** que cubra toda la azotea (direccional)
+- [x] **Luz de relleno** (ambiente) — sin exagerar, tapaba las sombras
+- [x] **Mapa de entorno** para que lo metálico refleje algo
 
 Los cuatro tipos de luz:
 
@@ -88,7 +88,7 @@ Los cuatro tipos de luz:
 
 ## Paso 7 · Créditos
 
-- [ ] Empezar `CREDITOS.md`: el registro de qué es de quién
+- [x] Empezar `CREDITOS.md`: el registro de qué es de quién
 
 ---
 
@@ -129,8 +129,8 @@ Enséñame las llamadas de dibujo y los triángulos en el panel.
 
 Cada una queda apuntada en el registro de decisiones del juego, con su porqué.
 
-- [ ] **Decisión 004 · El escenario, con un guion de Blender** — descartados: modelarlo a mano, montarlo con primitivas en el código o comprar uno hecho.
-- [ ] **Decisión 005 · Propiedades, no nombres** — Blender renombra solo (`caja.001`) y el exportador limpia los nombres. Una propiedad no se rompe al duplicar.
+- [x] **Decisión 004 · El escenario, con un guion de Blender** — descartados: modelarlo a mano, montarlo con primitivas en el código o comprar uno hecho.
+- [x] **Decisión 005 · Propiedades, no nombres** — Blender renombra solo (`caja.001`) y el exportador limpia los nombres. Una propiedad no se rompe al duplicar.
 
 ---
 
@@ -149,10 +149,12 @@ Cada uno lleva a su escena del Laboratorio 3D (enlazados en la web del curso):
 
 ## Para comprobarlo
 
-- [ ] Panel de datos: unas **185 llamadas de dibujo** y **12 000 triángulos**.
+- [x] Panel de datos: unas **185 llamadas de dibujo** y **12 000 triángulos**.
   El presupuesto es 200 y 300 000: de triángulos sobra, de llamadas vamos justos (se arregla en la sesión 7 fundiendo mallas).
-- [ ] Cambiar `ALTO_TORRE` en el guion, volver a exportar y recargar → la torre crece y el ascensor y el muelle se ajustan solos.
-- [ ] Se ha etiquetado el final: `git tag sesion-02`
+  *(Hecho: 134 llamadas y 10 056 triángulos.)*
+- [x] Cambiar `ALTO_TORRE` en el guion, volver a exportar y recargar → la torre crece y el ascensor y el muelle se ajustan solos.
+  *(Probado: 8 → 10 → 8 m; `ascensor.altura`, el techo y el muelle se recolocan solos.)*
+- [x] Se ha etiquetado el final: `git tag sesion-02`
 
 Terminal (en la carpeta del juego):
 
@@ -167,7 +169,8 @@ npm run dev
 
 Ninguno se ve en el resultado final, pero conviene recordarlos.
 
-- [ ] **Blender tiene Z hacia arriba; Three.js, Y** → el exportador lo convierte, pero un ángulo guardado como propiedad no: hay que convertirlo a mano (ver `aparicion` en `azotea.ts`).
-- [ ] **Los colores de Blender son lineales** → un `#8a93a3` escrito tal cual sale lavado: el guion lo convierte con `hex_a_rgb`.
-- [ ] **Las coordenadas UV hay que crearlas** → una malla hecha por guion no tiene UV, y sin UV la textura no sabe dónde ir. El guion las calcula por proyección de cubo (1 unidad de UV = 4 m).
-- [ ] **Las sombras no se veían** → la luz de relleno era tan fuerte que las tapaba. Menos relleno y más sol.
+- [x] **Blender tiene Z hacia arriba; Three.js, Y** → el exportador lo convierte, pero un ángulo guardado como propiedad no: hay que convertirlo a mano (ver `aparicion` en `azotea.ts`).
+- [x] **Los colores de Blender son lineales** → un `#8a93a3` escrito tal cual sale lavado: el guion lo convierte con `hex_a_rgb`.
+- [x] **Las coordenadas UV hay que crearlas** → una malla hecha por guion no tiene UV, y sin UV la textura no sabe dónde ir. El guion las calcula por proyección de cubo (1 unidad de UV = 4 m).
+- [x] **Las sombras no se veían** → la luz de relleno era tan fuerte que las tapaba. Menos relleno y más sol.
+  *(Además: si el sol queda casi en la dirección de la cámara, las sombras caen escondidas detrás de los objetos — el sol va ahora de lado.)*

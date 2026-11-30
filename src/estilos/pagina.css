@@ -17,10 +17,10 @@ body {
   height: 100%;
 }
 
-/* Contador de fps: esquina superior izquierda, translúcido. */
-#fps {
+/* Contador de fps y panel de datos: esquina superior izquierda, translúcidos. */
+#fps,
+#datos {
   position: absolute;
-  top: 8px;
   left: 8px;
   padding: 2px 8px;
   border-radius: 4px;
@@ -28,4 +28,13 @@ body {
   color: #9fef9f;
   font: 12px/1.4 ui-monospace, monospace;
   pointer-events: none; /* no estorba al ratón al girar la cámara */
+}
+
+#fps {
+  top: 8px;
+}
+
+#datos {
+  top: 32px; /* debajo del contador de fps */
+  color: #cfe4ff;
 }
