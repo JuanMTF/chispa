@@ -84,10 +84,11 @@ comando ejecutado). Opcional.
 > Letra **D** = decisión de diseño tomada el 2026-11-28 en la entrevista de
 > diseño (ver `docs/diseno.md` §7 Historial). Las 001-010 son del curso.
 
-> ✅ Hecho: ADR-0001, 0002 y 0003 (sesión 1) ya tienen fichero propio en esta
-> carpeta (`0001-vite-typescript-three.md`, `0002-bucle-paso-fijo.md`,
-> `0003-servidor-del-centro.md`).
-> Pendiente: los ADR-0004 a 0017 (sesiones 2-4 y decisiones de diseño), al
+> ✅ Hecho: ADR-0001 a 0003 (sesión 1) y ADR-0004, 0005 (sesión 2) ya tienen
+> fichero propio en esta carpeta (`0001-vite-typescript-three.md`,
+> `0002-bucle-paso-fijo.md`, `0003-servidor-del-centro.md`,
+> `0004-escenario-con-guion-de-blender.md`, `0005-propiedades-no-nombres.md`).
+> Pendiente: los ADR-0006 a 0017 (sesiones 3-4 y decisiones de diseño), al
 > iniciar esas partes del proyecto.
 
 ## Plantilla de fichero por ADR

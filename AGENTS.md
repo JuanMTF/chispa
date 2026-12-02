@@ -61,9 +61,11 @@ En la carpeta del juego (esta):
   `public/modelos/azotea.glb` (solo si tocas el guion).
 
 > ⚠️ **Sí existen ya**: `npm run dev`, `npm run build`, `npm run preview`,
-> `npm run captura` (= `node herramientas/captura.mjs`) y `npm run desplegar`
-> (= `node herramientas/desplegar.mjs`).
-> **Aún NO**: `npm run pruebas` ni el guion de Blender (llegan en la sesión 2).
+> `npm run captura` (= `node herramientas/captura.mjs`), `npm run desplegar`
+> (= `node herramientas/desplegar.mjs`) y la orden de Blender
+> (`blender --background --python herramientas/blender/azotea.py`, que está
+> fuera de `package.json`).
+> **Aún NO**: `npm run pruebas` (llega en la sesión 4, con las reglas).
 > No inventes órdenes que no estén en `package.json`.
 
 ## Lo que no se toca
@@ -131,10 +133,29 @@ Prohibido modificar sin que el usuario lo pida expresamente:
    «▼▼ RELLENAR ▼▼») y **la subida solo funciona con cable, dentro del
    instituto**: TITAN no resuelve fuera de la red del centro, y el script lo
    detecta antes de subir nada.
-6. **Todavía NO existen**: `npm run pruebas`, el guion de Blender ni los GLB de
-   azotea/robot (llegan en la sesión 2).
-7. **Git**: `init` y primer commit el 2026-11-29. **Sin tags todavía**:
-   `sesion-01` ... `sesion-08` los pone el responsable al terminar cada sesión.
+6. **Sesión 2 hecha el 2026-11-30** (commit `098f1b7`, tag `sesion-02`):
+   `herramientas/blender/azotea.py` construye el escenario y exporta
+   `public/modelos/azotea.glb` (66 mallas, 1 092 triángulos, 110 kB);
+   `src/mundo/azotea.ts` carga el GLB leyendo `userData` (ADR-0005) y devuelve
+   las marcas; `src/mundo/texturas.ts` (losas en canvas: color, normales,
+   rugosidad); `src/mundo/cielo.ts` (cúpula, niebla, 48 nubes instanciadas,
+   entorno PMREM); luz y cielo ajustados en `src/config.ts`; HUD con panel de
+   datos; `CREDITOS.md`; ADR-0004 y ADR-0005. Verificado el 2026-12-02:
+   `npm run build` y `npx tsc --noEmit` en verde.
+   ⚠️ **Pendientes de la revisión del 2026-12-02** (sin tocar, a la espera de
+   que el usuario lo pida): `azotea.py` usa `nodes["Principled BSDF"]`, que
+   revienta con `KeyError` en Blender con interfaz en español (hay que
+   buscarlo por `node.type`); el puente deja ~16 cm de hueco con la isla
+   (`borde_isla` usa el circunradio en vez del apotema); y `normalBias` y la
+   posición de la cámara siguen como números sueltos en `escena.ts` en vez de
+   en `config.ts`.
+7. **Todavía NO existen**: `npm run pruebas` (llega en la sesión 4, con las
+   reglas) ni `public/modelos/robot.glb` (llega en la sesión 3).
+8. **Git**: `init` y primer commit el 2026-11-29; tag local `sesion-02` puesto
+   el 2026-11-30 (**no existe `sesion-01`**, y el remoto aún no tiene ningún
+   tag ni el commit de la sesión 2: no se ha hecho push). Los tags
+   `sesion-03` ... `sesion-08` los pone el responsable al terminar cada
+   sesión.
 
 ## Convenciones
 

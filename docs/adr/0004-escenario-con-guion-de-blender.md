@@ -11,8 +11,8 @@ La sesión 2 necesita el escenario: la azotea flotante de `docs/diseno.md`, con
 la cubierta octogonal, la tarima central, dos terrazas con rampa, la torre con
 su ascensor, una isla con puente, pilares, cajas, muretes, los muelles y el
 decorado. Son unos 4 200 triángulos y 350 kB, y dentro tiene que haber puntos
-que el juego distingue (apariciones, chispa, turbo, muelle, ascensor) y
-superficies que choquen.
+que el juego distingue (apariciones, chispa, turbo, muelle, ascensor y antena)
+y superficies que choquen.
 
 Quien escribe es el agente de IA: no mueve vértices con el ratón. Hace falta
 una forma de construir el escenario que él pueda **leer, corregir y rehacer**,

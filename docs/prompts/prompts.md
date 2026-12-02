@@ -289,6 +289,106 @@ solo funciona en el instituto; y antes de dar por bueno un fichero, releerlo
 entero: las tres primeras lecturas no vieron ni la función a medio hacer ni el
 timeout.
 
+### 2026-11-30 Sesión 2 · El mundo: azotea, texturas, cielo y luz
+
+**Herramienta:** OpenCode · MiMo-V2.6-Flash Free
+
+**Prompt del plan (agente Build):**
+Los cuatro prompts del curso (sesión 2), tal como quedan en
+`docs/check/sesion-02.md` § «Prompts de la sesión (copiar y pegar)»:
+
+1. «Escribe un guion de Blender (bpy + bmesh) que genere la azotea de
+   docs/diseno.md y la exporte a GLB. Las medidas, en constantes arriba.
+   Cada objeto que choque lleva la propiedad colision = 1; los puntos
+   especiales son vacíos con tipo.»
+2. «Carga el GLB. No busques los objetos por nombre: usa userData.»
+3. «El suelo se ve plano. Genera con canvas una textura de losas de 2 m con su
+   mapa de normales y de rugosidad, y aplícala a los materiales suelo y losa.»
+4. «Añade cielo, niebla y nubes instanciadas. Enséñame las llamadas de dibujo
+   y los triángulos en el panel.»
+
+Más mis órdenes de sesión (no conservadas literalmente): ejecutar los pasos 1-7
+de la guía, documentar tropiezos y decisiones, y etiquetar al final.
+*Nota: la conversación de la sesión 2 no se conservó; esta entrada se
+reconstruyó el 2026-12-02 a partir de `docs/check/sesion-02.md`, los
+ADR-0004/0005 y el commit `098f1b7`.*
+
+**Qué corregí del plan:**
+- Tropiezo (documentado en la guía): los colores de Blender son **lineales** →
+  un `#8a93a3` escrito tal cual salía lavado; el guion lo convierte con
+  `hex_a_rgb` (sRGB → lineal).
+- Tropiezo: una malla hecha por guion **no tiene UVs** y sin ellas la textura
+  no sabe dónde ir → el guion las calcula por proyección de cubo (1 UV = 4 m).
+- Tropiezo: Blender es **Z arriba** y el exportador convierte coordenadas, pero
+  no los ángulos guardados como propiedad → `azotea.ts` pasa grados Z a
+  radianes Y a mano (apariciones).
+- Tropiezo: **las sombras no se veían** → la luz de relleno (0.6) las tapaba
+  (ahora 0.3, sol 2.3); además, el sol casi alineado con la cámara escondía
+  las sombras detrás de los objetos → sol de lado (`config.solPosicion`).
+- Presupuesto del curso (185 llamadas / 12 000 triángulos): salió **134
+  llamadas y 10 056 triángulos**, dentro de presupuesto.
+- Prueba de reproducibilidad pedida en la guía: `ALTO_TORRE` 8 → 10 → 8 m; el
+  techo, el muelle y `ascensor.altura` se recolocan solos.
+
+**Diffs que rechacé o deshice (/undo) y por qué:** No consta (la conversación
+de la sesión 2 no se conservó).
+
+**Funcionaba a la primera:** no — los tropiezos de arriba, todos anotados en
+`docs/check/sesion-02.md` § «Tropiezos conocidos».
+
+**Qué aprendí:** las medidas y los tropiezos del exportador (color lineal,
+UVs, ejes) viven en el guion de Blender, no en el código del juego; un convenio
+por propiedades (`userData`) sobrevive a duplicar y renombrar objetos mientras
+que un nombre no (ADR-0005); y el sol se pone de lado, nunca alineado con la
+cámara.
+
+### 2026-12-02 Revisión de código de la sesión 2 y actualización de la documentación
+
+**Herramienta:** OpenCode · MiMo-V2.6-Flash Free
+
+**Prompt del plan (agente Build):**
+Prompt del revisor («You are a code reviewer…») sobre los cambios sin
+confirmar: el árbol estaba limpio, así que se revisó el único commit local sin
+publicar, `098f1b7` (sesión 2). Después, orden: «ACTUALIZA el agents.md,
+prompts y adr si se justifica, porque no sé si en la otra sesión se actualizó».
+
+**Qué corregí del plan:**
+El informe no tocó código; 4 hallazgos, por severidad:
+
+1. **Media —** `herramientas/blender/azotea.py` (`material()`):
+   `nodes["Principled BSDF"]` lanza `KeyError` en Blender con interfaz en
+   español (los nodos por defecto se traducen): hay que buscarlo por
+   `node.type == "BSDF_PRINCIPLED"`. Solo funciona en Blender en inglés.
+2. **Baja —** `_isla()`: `borde_isla = Y_ISLA - RADIO_ISLA` usa el circunradio
+   en vez del apotema → hueco real de 0,163 m entre el puente y la isla.
+   Verificado midiendo el binario (`POSITION` del GLB: puente hasta −18,141,
+   isla desde −18,304), no solo calculando sobre el guion.
+3. **Baja —** `src/mundo/escena.ts`: números mágicos nuevos (`normalBias`
+   0.02, cámara en `20,14,26`) fuera de `config.ts`, aunque el mismo commit sí
+   movió `solPosicion` y `sombraLado`.
+4. **Baja —** `AGENTS.md`, `docs/prompts/prompts.md` y `docs/adr/adr.md` no se
+   habían tocado desde la sesión 1: «estado real» desactualizado, prompts de la
+   sesión 2 sin registrar y la nota de ADRs pendientes sin incluir 0004/0005.
+
+Tras el informe, la orden de actualizar la documentación → esta entrada, el
+bloque «estado real» de `AGENTS.md`, la nota al pie de `adr.md`, los pendientes
+de este fichero y el vocabulario de `tipo` en el ADR-0005 (y el Contexto del
+0004): se añade `antena`, que el guion ya escribía y el propio ADR exigía en su
+verificación.
+
+**Diffs que rechacé o deshice (/undo) y por qué:** Ninguno.
+
+**Funcionaba a la primera:** sí — `npx tsc --noEmit` y `npm run build` en
+verde antes de revisar; los hallazgos son de lectura y de medición, no de
+compilación.
+
+**Qué aprendí:** un hallazgo sobre un GLB se confirma leyendo el binario
+(accesores `POSITION`), no solo el guion que lo genera; la localización de
+Blender rompe lookups por nombre de nodo que funcionan en inglés; y «revisar
+que la documentación esté al día» es un hallazgo como cualquier otro: checks y
+commits pueden estar al día mientras el registro de prompts y el «estado real»
+se quedan atrás.
+
 <!-- Los prompts se van añadiendo a partir de aquí, en orden cronológico. -->
 
 ## Pendientes de registrar
@@ -302,8 +402,8 @@ Primeros prompts previstos (los de la sesión 1, listos para copiar desde
 
 Y los de las guías de sesión:
 
-4. **El guion de Blender** — `azotea.py` → `azotea.glb` (sesión 2).
-5. **La carga del GLB** por `userData` (sesión 2).
-6. **La textura en canvas** y **el cielo** (sesión 2).
+4. ~~**El guion de Blender** — `azotea.py` → `azotea.glb` (sesión 2).~~ ✅ registrado (2026-12-02)
+5. ~~**La carga del GLB** por `userData` (sesión 2).~~ ✅ registrado (2026-12-02)
+6. ~~**La textura en canvas** y **el cielo** (sesión 2).~~ ✅ registrado (2026-12-02)
 7. **Mirar antes de escribir** (`robot.glb`), **Personaje**, **Entrada**, **Cámara** (sesión 3).
 8. **Rapier**, **las reglas puras**, **los rivales**, **simular 60 s** (sesión 4).

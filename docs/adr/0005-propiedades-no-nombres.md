@@ -8,8 +8,9 @@
 ## Contexto
 
 El juego tiene que encontrar dentro del GLB los puntos especiales (aparición,
-chispa, turbo, muelle, ascensor) y las superficies que chocan. La solución
-«de libro» es buscarlos por nombre: `escena.getObjectByName("Muelle01")`.
+chispa, turbo, muelle, ascensor y antena) y las superficies que chocan. La
+solución «de libro» es buscarlos por nombre:
+`escena.getObjectByName("Muelle01")`.
 
 El problema es que los nombres no son fiables en Blender: al duplicar un
 objeto, Blender lo renombra solo (`caja`, `caja.001`, `caja.002`), y el
@@ -25,7 +26,7 @@ personalizadas** (que el exportador convierte en *extras* y Three.js recibe en
 
 - `colision = 1` → el objeto choca y entra en las físicas.
 - `tipo` → en **vacíos** (empties) que marcan un punto especial:
-  `aparicion`, `chispa`, `turbo`, `muelle`, `ascensor`.
+  `aparicion`, `chispa`, `turbo`, `muelle`, `ascensor`, `antena`.
 - `altura` u otros datos que el juego necesite, también como propiedad.
 
 El guion de Blender es quien las escribe y `src/mundo/azotea.ts` quien las
