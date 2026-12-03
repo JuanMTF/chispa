@@ -34,7 +34,7 @@ export function crearEscena(contenedor: HTMLElement): Escena {
     config.cerca, // solo se dibuja lo que queda entre los dos planos
     config.lejos,
   );
-  camara.position.set(20, 14, 26); // vista de tres cuartos sobre la azotea
+  camara.position.set(...config.camaraPosicion); // vista de tres cuartos sobre la azotea
 
   // La escena y su fondo (tono oscuro, pero las piezas iluminadas no se ven negras).
   const escena = new THREE.Scene();
@@ -48,23 +48,24 @@ export function crearEscena(contenedor: HTMLElement): Escena {
   const sol = new THREE.DirectionalLight(0xffffff, config.sol);
   sol.position.set(...config.solPosicion);
   sol.castShadow = true;
-  // El mapa de sombras tiene que cubrir la azotea entera (la isla llega a
-  // 24 m del centro): si es más pequeño, las sombras se cortan en el borde.
+  // El mapa de sombras tiene que cubrir la azotea entera (con el puente, la
+  // isla llega a ~47 m del centro): si es más pequeño, se corta en el borde.
   sol.shadow.mapSize.set(2048, 2048);
   sol.shadow.camera.left = -config.sombraLado;
   sol.shadow.camera.right = config.sombraLado;
   sol.shadow.camera.top = config.sombraLado;
   sol.shadow.camera.bottom = -config.sombraLado;
   sol.shadow.camera.near = 1;
-  sol.shadow.camera.far = 60;
+  sol.shadow.camera.far = config.sombraLejos;
   sol.shadow.bias = -0.0005; // evita el ruido de sombra («acne»)
   // Compensa el sesgo en caras de canto: sin él, la torre sale rayada.
-  sol.shadow.normalBias = 0.02;
+  sol.shadow.normalBias = config.normalBias;
 
   // OrbitControls: la cámara que se mueve con el ratón (clic para capturarlo).
-  // Mira al centro de la azotea, un poco por encima de la cubierta (y = 0).
+  // Mira a media altura, girado hacia el norte: ahí están la isla y el
+  // puente; apuntando al centro exacto se salían por el borde de la imagen.
   const controles = new OrbitControls(camara, renderizador.domElement);
-  controles.target.set(0, 1, 0);
+  controles.target.set(0, 1, -12);
   controles.enableDamping = true; // movimiento con retardo, más suave
 
   // Al cambiar el tamaño de la ventana hay que recalcular el aspecto:

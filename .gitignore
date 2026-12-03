@@ -10,3 +10,6 @@ dist/
 # Sistema
 *.log
 Thumbs.db
+
+# Restos de Python (los diagnósticos importan el guion de Blender)
+__pycache__/

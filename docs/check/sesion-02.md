@@ -13,6 +13,7 @@
 ## Paso 1 · El escenario, en Blender y por guion
 
 `herramientas/blender/azotea.py` construye la azotea y la exporta a `public/modelos/azotea.glb`: 350 kB, unos 4 200 triángulos.
+*(Estado actual (2026-12-03), tras la ampliación ×1,5 y los ajustes: 83 mallas, 5 262 triángulos, 342 kB.)*
 
 - [x] Crear el guion `herramientas/blender/azotea.py` (bpy + bmesh)
 - [x] Las medidas como constantes arriba
@@ -151,7 +152,7 @@ Cada uno lleva a su escena del Laboratorio 3D (enlazados en la web del curso):
 
 - [x] Panel de datos: unas **185 llamadas de dibujo** y **12 000 triángulos**.
   El presupuesto es 200 y 300 000: de triángulos sobra, de llamadas vamos justos (se arregla en la sesión 7 fundiendo mallas).
-  *(Hecho: 134 llamadas y 10 056 triángulos.)*
+  *(Hecho: 168 llamadas y 18 396 triángulos en la captura del 2026-12-03; al cerrar la sesión 2 eran 134 y 10 056.)*
 - [x] Cambiar `ALTO_TORRE` en el guion, volver a exportar y recargar → la torre crece y el ascensor y el muelle se ajustan solos.
   *(Probado: 8 → 10 → 8 m; `ascensor.altura`, el techo y el muelle se recolocan solos.)*
 - [x] Se ha etiquetado el final: `git tag sesion-02`

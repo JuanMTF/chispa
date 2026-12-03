@@ -5,7 +5,9 @@ Uso (en la carpeta del juego):
     blender --background --python herramientas/blender/azotea.py
 
 Qué hace: borra la escena, construye el escenario pieza a pieza con las
-medidas de abajo y exporta `public/modelos/azotea.glb`.
+medidas de abajo y exporta `public/modelos/azotea.glb`. El escenario va a
+escala ×1.5 (`ESCALA`) e incluye las dos plantas del edificio y el agua
+de la inundación, que queda a ras de la base del edificio.
 
 Por qué un guion y no modelarlo a mano: las medidas quedan a la vista, en
 git se ve qué cambió y cambiar una cifra recoloca el escenario entero.
@@ -28,61 +30,141 @@ import os
 
 import bmesh
 import bpy
+from mathutils import Matrix
 
 # ═══════════════════════════════════════════════════════════════════
 #  MEDIDAS DEL ESCENARIO — lo único que se toca para ajustarlo
 # ═══════════════════════════════════════════════════════════════════
 
+# ── Escala general ──────────────────────────────────────────────────
+# El boceto medía la mitad: con ×1.5 la azotea no se queda pequeña para
+# un juego de robots. TODA medida lineal se escribe como `… * ESCALA`,
+# así que cambiar esta cifra recoloca o redimensiona el escenario entero.
+# Los ángulos y los contadores no se multiplican.
+ESCALA = 1.5
+
 # ── La cubierta: el octógono que flota ─────────────────────────────
-RADIO_CUBIERTA = 16.0        # circunradio del octógono (m)
-GRUESO_CUBIERTA = 1.5        # grosor de la losa (m); la cara de arriba, z=0
+RADIO_CUBIERTA = 16.0 * ESCALA   # circunradio del octógono (m)
+GRUESO_CUBIERTA = 1.5 * ESCALA   # grosor de la losa (m); la cara de arriba, z=0
 
 # ── La tarima central: el escenario del centro ─────────────────────
-RADIO_TARIMA = 5.0           # circunradio (m)
-ALTO_TARIMA = 1.5            # cuánto sube sobre la cubierta (m)
+RADIO_TARIMA = 5.0 * ESCALA      # circunradio (m)
+ALTO_TARIMA = 1.5 * ESCALA       # cuánto sube sobre la cubierta (m)
 
 # ── Las dos terrazas (este y oeste) con su rampa ───────────────────
-ANCHO_TERRAZA = 6.0          # lado en X (m)
-FONDO_TERRAZA = 8.0          # lado en Y (m)
-ALTO_TERRAZA = 2.0           # altura sobre la cubierta (m)
-X_TERRAZA = 9.0              # distancia del centro (m)
-ANCHO_RAMPA = 3.0
-LARGO_RAMPA = 5.0            # de la cubierta al borde de la terraza
+ANCHO_TERRAZA = 6.0 * ESCALA     # lado en X (m)
+FONDO_TERRAZA = 8.0 * ESCALA     # lado en Y (m)
+ALTO_TERRAZA = 2.0 * ESCALA      # altura sobre la cubierta (m)
+X_TERRAZA = 9.0 * ESCALA         # distancia del centro (m)
+ANCHO_RAMPA = 3.0 * ESCALA
+LARGO_RAMPA = 5.0 * ESCALA       # de la cubierta al borde de la terraza
 
 # ── La torre con su ascensor ───────────────────────────────────────
 # Cambia ALTO_TORRE, reexporta: la torre crece y el ascensor y el
 # muelle de la cúspide se ajustan solos (check de la sesión 2).
-ALTO_TORRE = 8.0
-LADO_TORRE = 6.0             # lado exterior (m)
-GRUESO_PARED = 0.4
-Y_TORRE = -9.0               # la torre vive al sur de la cubierta
-GRUESO_TECHO = 0.4
-ANCHO_ASCENSOR = 4.0
-GRUESO_ASCENSOR = 0.4
+ALTO_TORRE = 8.0 * ESCALA
+LADO_TORRE = 6.0 * ESCALA        # lado exterior (m)
+GRUESO_PARED = 0.4 * ESCALA
+Y_TORRE = -9.0 * ESCALA          # la torre vive al sur de la cubierta
+GRUESO_TECHO = 0.4 * ESCALA
+ANCHO_ASCENSOR = 4.0 * ESCALA
+GRUESO_ASCENSOR = 0.4 * ESCALA
 
 # ── La isla con su puente (al norte) ───────────────────────────────
-RADIO_ISLA = 4.0
-Y_ISLA = 22.0
-ANCHO_PUENTE = 3.0
-LARGO_PUENTE = 3.5
-GRUESO_PUENTE = 0.5
+RADIO_ISLA = 4.0 * ESCALA
+Y_ISLA = 27.0 * ESCALA          # bastante más separada (antes 22): el puente
+                                # se estira hasta ~13 m y ya da juego
+ANCHO_PUENTE = 3.0 * ESCALA
+# El puente NO lleva una cifra a mano: mide el hueco real entre el borde de
+# la cubierta y el de la isla, y los dos lados del octógono se miden por el
+# APOTEMA (el radio hasta el lado plano), no por el circunradio. Así, al
+# mover Y_ISLA el puente crece o encoge solo y no queda ni una rendija:
+# una cifra fija dejaba 16 cm de hueco (revisión del 2026-12-02).
+LARGO_PUENTE = (
+    Y_ISLA
+    - RADIO_ISLA * math.cos(math.pi / 8)
+    - RADIO_CUBIERTA * math.cos(math.pi / 8)
+)
+GRUESO_PUENTE = 0.5 * ESCALA
 
-# ── Los pilares que sostienen la cubierta ──────────────────────────
-RADIO_PILAR = 0.8
-LARGO_PILAR = 10.0
+# ── La base de la isla: zócalo y pilares (petición 2026-12-03) ─────
+# Solo con la losa la isla se veía volada («parecía un helipuerto»). El
+# zócalo estrecha la losa por abajo y le da cuerpo; los cuatro pilares
+# bajan de él hasta el agua, igual que los de la base grande. Van a la
+# MISMA fase que esos pilares: ángulos del octógono (22,5° + k·45°), no
+# caras, para que se empotren en el canto del zócalo y no quedan rendijas.
+GRUESO_ZOCALO_ISLA = 0.8 * ESCALA
+RADIO_ZOCALO_ISLA = RADIO_ISLA - 0.8 * ESCALA
+RADIO_PILAR_ISLA = 0.6 * ESCALA
+NUM_PILARES_ISLA = 4
+RADIO_PILARES_ISLA = RADIO_ZOCALO_ISLA - RADIO_PILAR_ISLA
+
+# ── La antena: la meta del juego ────────────────────────────────────
+# Tiene que ser lo más alto de la azotea (más que la torre, que llega a
+# ALTO_TARIMA + GRUESO_TECHO): si queda por debajo no se distingue desde
+# lejos. El mástil va a bandas blancas y rojas alternas, como se pintan
+# las antenas reales a cierta altura para que se vean (petición del
+# 2026-12-03).
+ALTO_MASTIL = 9.0 * ESCALA
+ALTO_PLATO = 6.0 * ESCALA       # a qué altura sobre la base del mástil va el plato
+RADIO_MASTIL = 0.18 * ESCALA
+NUM_BANDAS = 8                  # tramos alternos; con número par, el de arriba es rojo
+
+# ── Los obstáculos del puente y de la isla (petición del 2026-12-03) ─
+ALTO_VALLA = 0.8 * ESCALA       # 1,2 m: por debajo del salto de ~1,5 m (diseno.md)
+GRUESO_VALLA = 0.4 * ESCALA
+FRACCION_VALLA = 0.25           # a lo largo del puente: 0 = cubierta, 1 = isla
+LARGO_MURETE_ISLA = 3.6 * ESCALA
+Y_MURETE_ISLA = -2.0 * ESCALA   # local a la isla: entre el puente y la chispa
+
+# ── El edificio bajo la azotea: las 2 últimas plantas (diseno.md) ──
+# Solo el exterior por ahora: muros, forjados y ventanas. El interior se
+# juega en la sesión de niveles, cuando el agua empiece a subir.
+NUM_PLANTAS = 2
+ALTO_PLANTA = 4.0 * ESCALA       # 6 m por planta
+RADIO_EDIFICIO = 14.0 * ESCALA   # la azotea sobresale ~3 m como alero
+GRUESO_FORJADO = 0.35 * ESCALA   # el canto del forjado, que se ve desde fuera
+ANCHO_VENTANA = 1.4 * ESCALA
+ALTO_VENTANA = 1.8 * ESCALA
+MARCO_VENTANA = 0.12 * ESCALA    # grosor del marco (y lo que sobresale)
+GRUESO_VIDRIO = 0.06 * ESCALA
+
+# ── El agua de la inundación (solo visual) ─────────────────────────
+# Un plano azul y transparente en la cota `NIVEL_AGUA`. Va a ras de la
+# BASE del edificio, no pegada al alero: con el agua a -4×ESCALA solo se
+# veía una franja del edificio y el escenario entero parecía flotar
+# (petición del 2026-12-03). La cota se calcula de NUM_PLANTAS y
+# ALTO_PLANTA, así que si cambias el número de plantas el agua se
+# recoloca sola. Subirla es como hacer subir el agua; el mecanismo de la
+# subida llega en la sesión de niveles (diseno.md).
+NIVEL_AGUA = -(GRUESO_CUBIERTA + NUM_PLANTAS * ALTO_PLANTA)
+LADO_AGUA = 160.0 * ESCALA       # grande para perderse en la niebla
+
+# ── Los pilares que sostienen el alero ─────────────────────────────
+# Van empotrados en las ESQUINAS del edificio (fase pi/8, es decir
+# 22,5° + k·45°). Estaban en el centro de cada cara, a 1,4 m de los
+# muros: se veían volados, con una rendija de aire de fondo por medio, y
+# además tapaban la ventana del medio. En la esquina el pilar se cruza
+# con el muro y el forjado y no queda hueco (revisión del 2026-12-03).
+RADIO_PILAR = 0.8 * ESCALA
+HUNDIMIENTO_PILAR = 0.6 * ESCALA    # lo que se hunde por debajo del agua:
+                                    # acabar a ras del plano hace parpadear
+LARGO_PILAR = NUM_PLANTAS * ALTO_PLANTA + HUNDIMIENTO_PILAR
 NUM_PILARES = 8
-RADIO_PILARES = 11.0
+FASE_PILARES = math.pi / 8          # ángulos de las esquinas del octógono
+RADIO_PILARES = RADIO_EDIFICIO + 0.5 * ESCALA  # se empotra en el ángulo
 
 # ── Cajas, muretes y muelles ───────────────────────────────────────
-LADO_CAJA = 1.0
-LARGO_MURETE = 3.0
-GRUESO_MURETE = 0.4
-ALTO_MURETE = 1.0
-ANCHO_MUELLE = 1.5
-LARGO_MUELLE = 3.0
-ALTO_MUELLE = 0.6           # cuánto sube la cara alta del trampolín (m)
+LADO_CAJA = 1.0 * ESCALA
+LARGO_MURETE = 3.0 * ESCALA
+GRUESO_MURETE = 0.4 * ESCALA
+ALTO_MURETE = 1.0 * ESCALA
+ANCHO_MUELLE = 1.5 * ESCALA
+LARGO_MUELLE = 3.0 * ESCALA
+ALTO_MUELLE = 0.6 * ESCALA       # cuánto sube la cara alta del trampolín (m)
 
 # ── Texturas: 1 unidad de UV = 4 m (proyección de cubo) ────────────
+# No se multiplica por ESCALA: las losas siguen midiendo 2 m.
 UV_METROS = 4.0
 
 # ── Colores en sRGB; el guion los pasa a lineal (tropiezo) ─────────
@@ -92,6 +174,11 @@ COLOR_METAL = "#8b94a3"
 COLOR_ACERO = "#70798a"
 COLOR_MADERA = "#a1744f"
 COLOR_CAJA = "#c8a06a"
+COLOR_MURO = "#7c8698"           # hormigón de las plantas de abajo
+COLOR_VIDRIO = "#1b2733"         # ventanas: casi negro azulado
+COLOR_AGUA = "#2f6fa8"           # la inundación
+COLOR_ANTENA_BLANCO = "#e9edf2"  # bandas del mástil: blanco y rojo, como
+COLOR_ANTENA_ROJO = "#d2352c"    # las antenas reales (petición 2026-12-03)
 
 # Ruta de salida: relativa a la raíz del juego, no al CWD.
 RAIZ = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -115,12 +202,17 @@ def hex_a_rgb(hexadecimal):
     return (_lineal(r), _lineal(g), _lineal(b), 1.0)
 
 
-def material(nombre, color, rugosidad=0.9, metalico=0.0):
-    """Material Principled con el color ya convertido a lineal."""
+def material(nombre, color, rugosidad=0.9, metalico=0.0, alpha=1.0):
+    """Material Principled con el color ya convertido a lineal.
+    El nodo se busca por SU TIPO y no por su nombre: con la interfaz en
+    español el nodo por defecto se traduce y `nodes["Principled BSDF"]`
+    revienta con KeyError (hallazgo de la revisión del 2026-12-02).
+    `alpha` < 1 deja el material transparente (el agua)."""
     mat = bpy.data.materials.new(nombre)
     mat.use_nodes = True
-    bsdf = mat.node_tree.nodes["Principled BSDF"]
-    bsdf.inputs["Base Color"].default_value = hex_a_rgb(color)
+    bsdf = next(n for n in mat.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
+    r, g, b, _ = hex_a_rgb(color)
+    bsdf.inputs["Base Color"].default_value = (r, g, b, alpha)
     bsdf.inputs["Roughness"].default_value = rugosidad
     bsdf.inputs["Metallic"].default_value = metalico
     return mat
@@ -167,6 +259,20 @@ def _caja_bm(ancho, fondo, alto, base_en_cero=True):
     return bm
 
 
+def _caja_en(bm, centro, giro, dx, dy, dz):
+    """Añade una caja YA COLOCADA a la malla `bm`: `centro` (x, y, z),
+    `giro` sobre Z y dimensiones en las X/Y/Z locales (antes del giro).
+    Así muchas cajas caben en una sola malla = una sola llamada de
+    dibujo: es como se construyen las ventanas del edificio."""
+    verts = bmesh.ops.create_cube(bm, size=1.0)["verts"]
+    matriz = (
+        Matrix.Translation(centro)
+        @ Matrix.Rotation(giro, 4, "Z")
+        @ Matrix.Diagonal((dx, dy, dz, 1.0))
+    )
+    bmesh.ops.transform(bm, matrix=matriz, verts=verts)
+
+
 def _octogono_bm(radio, alto):
     """Prisma octogonal: la cubierta, la tarima y la isla."""
     bm = bmesh.new()
@@ -186,14 +292,23 @@ def _octogono_bm(radio, alto):
     return bm
 
 
-def _cilindro_bm(radio, alto, lados=8):
-    """Cilindro con `lados` caras: pilares, tuberías, mástil de la antena."""
-    bm = bmesh.new()
-    bmesh.ops.create_cone(
+def _cilindro_en(bm, centro, radio, alto, lados=8):
+    """Añade un cilindro YA COLOCADO a la malla `bm`: base en `centro`
+    (x, y, z). Igual que `_caja_en`, pero redondo: así los tramos de color
+    del mástil caben en DOS mallas (una por color) en vez de en ocho
+    objetos sueltos, que serían ocho llamadas de dibujo más."""
+    verts = bmesh.ops.create_cone(
         bm, cap_ends=True, cap_tris=False, segments=lados,
         radius1=radio, radius2=radio, depth=alto,
-    )
-    bmesh.ops.translate(bm, vec=(0, 0, alto / 2), verts=bm.verts)
+    )["verts"]
+    matriz = Matrix.Translation((centro[0], centro[1], centro[2] + alto / 2))
+    bmesh.ops.transform(bm, matrix=matriz, verts=verts)
+
+
+def _cilindro_bm(radio, alto, lados=8):
+    """Cilindro con `lados` caras y la base en z=0: pilares y tuberías."""
+    bm = bmesh.new()
+    _cilindro_en(bm, (0.0, 0.0, 0.0), radio, alto, lados)
     return bm
 
 
@@ -337,30 +452,178 @@ def _torre(mats):
     _muelle(0, Y_TORRE, ALTO_TORRE + GRUESO_TECHO, 90, mats, "torre")
 
 
-def _isla(mat):
-    """La isla al norte y el puente que la une con la cubierta."""
-    bm = _octogono_bm(RADIO_ISLA, GRUESO_CUBIERTA)
-    bmesh.ops.translate(bm, vec=(0, 0, -GRUESO_CUBIERTA), verts=bm.verts)
-    isla = _objeto("isla", bm, mat, colision=True)
+def _isla(mats):
+    """La isla al norte, el puente que la une con la cubierta y el pilar
+    que sujeta el vano. Devuelve la Y del puente, que es donde van sus
+    obstáculos: así la fórmula del hueco se escribe una sola vez."""
+    bm_isla = _octogono_bm(RADIO_ISLA, GRUESO_CUBIERTA)
+    # La cara de arriba tiene que quedar a z=0, como la cubierta: sin este
+    # translate la isla quedaba 2,25 m más alta que el puente y los
+    # obstáculos salían enterrados dentro (error del 2026-12-03).
+    bmesh.ops.translate(bm_isla, vec=(0, 0, -GRUESO_CUBIERTA), verts=bm_isla.verts)
+    isla = _objeto("isla", bm_isla, mats["suelo"], colision=True)
     isla.location = (0, Y_ISLA, 0)
     _uv(isla)
 
+    # ── La base: zócalo y cuatro pilares (petición 2026-12-03) ─────
+    # Sin esto la isla se veía volada. El zócalo estrecha la losa por
+    # abajo y le da cuerpo; los pilares bajan de él hasta el agua,
+    # hundidos por debajo de la cota (como los de la base grande). Los
+    # cuatro van en UNA sola malla: sueltos serían 4 llamadas más.
+    z_fondo_zocalo = -(GRUESO_CUBIERTA + GRUESO_ZOCALO_ISLA)
+    bm_z = _octogono_bm(RADIO_ZOCALO_ISLA, GRUESO_ZOCALO_ISLA)
+    bmesh.ops.translate(bm_z, vec=(0, 0, z_fondo_zocalo), verts=bm_z.verts)
+    zocalo = _objeto("zocalo_isla", bm_z, mats["muro"], colision=True)
+    zocalo.location = (0, Y_ISLA, 0)
+    _uv(zocalo)
+
+    bm_pil = bmesh.new()
+    z_pilares = NIVEL_AGUA - HUNDIMIENTO_PILAR
+    alto_pilares = z_fondo_zocalo - z_pilares
+    for k in range(NUM_PILARES_ISLA):
+        angulo = FASE_PILARES + k * 2 * math.pi / NUM_PILARES_ISLA
+        _cilindro_en(
+            bm_pil,
+            (
+                RADIO_PILARES_ISLA * math.cos(angulo),
+                RADIO_PILARES_ISLA * math.sin(angulo),
+                z_pilares,
+            ),
+            RADIO_PILAR_ISLA, alto_pilares, lados=12,
+        )
+    pilares = _objeto("pilares_isla", bm_pil, mats["acero"], colision=True)
+    pilares.location = (0, Y_ISLA, 0)  # sin esto salían en el origen
+    _uv(pilares)
+
     # El puente: del borde de la cubierta al borde de la isla, a ras.
+    # Los dos lados octogonales se miden por el APOTEMA (el radio hasta el
+    # lado plano): con el circunradio el puente se quedaba corto y dejaba
+    # un hueco de ~16 cm (hallazgo de la revisión del 2026-12-02).
     borde_cubierta = RADIO_CUBIERTA * math.cos(math.pi / 8)  # apotema
-    borde_isla = Y_ISLA - RADIO_ISLA
+    borde_isla = Y_ISLA - RADIO_ISLA * math.cos(math.pi / 8)  # apotema
+    y_puente = (borde_cubierta + borde_isla) / 2
     bm_p = _caja_bm(ANCHO_PUENTE, LARGO_PUENTE, GRUESO_PUENTE)
     bmesh.ops.translate(bm_p, vec=(0, 0, -GRUESO_PUENTE), verts=bm_p.verts)
-    puente = _objeto("puente", bm_p, mat, colision=True)
-    puente.location = (0, (borde_cubierta + borde_isla) / 2, 0)
+    puente = _objeto("puente", bm_p, mats["suelo"], colision=True)
+    puente.location = (0, y_puente, 0)
     _uv(puente)
+
+    # El pilar que sujeta el vano: el puente pasó de 5 a 13 m y, suelto en
+    # el aire, se ve raro. El cilindro se construye SUBIENDO desde su
+    # origen, así que se ancla en el agua (NIVEL_AGUA) y llega hasta el
+    # fondo de la losa. (Anclado en el borde del puente salía para arriba:
+    # era la barra de 13 m que se veía en la captura del 2026-12-03.)
+    soporte = _objeto(
+        "soporte_puente",
+        _cilindro_bm(0.5 * ESCALA, -GRUESO_PUENTE - NIVEL_AGUA, lados=12),
+        mats["acero"], colision=True,
+    )
+    soporte.location = (0, y_puente, NIVEL_AGUA)
+    _uv(soporte)
+
+    return y_puente
+
+
+def _edificio(mats):
+    """Las plantas de debajo de la azotea: el edificio que se está
+    inundando. Solo el exterior (el interior llega con la sesión de
+    niveles): ocho muros por planta, el forjado que marca cada planta y
+    las ventanas. Los muros van todos en UNA malla y las ventanas en dos
+    (marco y vidrio) para no sumar llamadas de dibujo."""
+    apotema = RADIO_EDIFICIO * math.cos(math.pi / 8)   # hasta la cara del muro
+    lado = 2 * RADIO_EDIFICIO * math.tan(math.pi / 8)  # longitud de cada muro
+    ventanas_por_muro = 3
+
+    bm_muros = bmesh.new()
+    bm_marco = bmesh.new()
+    bm_vidrio = bmesh.new()
+
+    for planta in range(NUM_PLANTAS):
+        z_cima = -GRUESO_CUBIERTA - planta * ALTO_PLANTA  # cara de arriba
+        z_centro_planta = z_cima - ALTO_PLANTA / 2
+        for i in range(8):
+            angulo = 2 * math.pi * i / 8  # normal del muro i (0 = +X)
+            nx, ny = math.cos(angulo), math.sin(angulo)
+            tx, ty = -ny, nx  # tangente: hacia la izquierda del muro
+
+            # El muro: caja con el canto hacia fuera, pegada por dentro del
+            # borde del octógono (el forjado luego sobresale ~0,5 m).
+            centro_muro = (
+                nx * (apotema - GRUESO_PARED / 2),
+                ny * (apotema - GRUESO_PARED / 2),
+                z_centro_planta,
+            )
+            _caja_en(bm_muros, centro_muro, angulo, GRUESO_PARED, lado, ALTO_PLANTA)
+
+            # Las ventanas de este muro, repartidas a tercios.
+            for j in range(ventanas_por_muro):
+                desvio = (j - (ventanas_por_muro - 1) / 2) * lado / 3
+                cx = nx * (apotema + MARCO_VENTANA / 2) + tx * desvio
+                cy = ny * (apotema + MARCO_VENTANA / 2) + ty * desvio
+                # Barra inferior y superior (toda la anchura del hueco).
+                for signo in (-1, +1):
+                    bz = z_centro_planta + signo * (ALTO_VENTANA + MARCO_VENTANA) / 2
+                    _caja_en(
+                        bm_marco,
+                        (cx, cy, bz), angulo,
+                        MARCO_VENTANA, ANCHO_VENTANA + 2 * MARCO_VENTANA, MARCO_VENTANA,
+                    )
+                # Barra izquierda y derecha (la altura ya la da el hueco).
+                for signo in (-1, +1):
+                    desvio_lateral = signo * (ANCHO_VENTANA + MARCO_VENTANA) / 2
+                    _caja_en(
+                        bm_marco,
+                        (cx + tx * desvio_lateral, cy + ty * desvio_lateral, z_centro_planta),
+                        angulo,
+                        MARCO_VENTANA, MARCO_VENTANA, ALTO_VENTANA,
+                    )
+                # El vidrio, un poco por detrás del marco.
+                cxv = nx * (apotema + GRUESO_VIDRIO / 2) + tx * desvio
+                cyv = ny * (apotema + GRUESO_VIDRIO / 2) + ty * desvio
+                _caja_en(bm_vidrio, (cxv, cyv, z_centro_planta), angulo,
+                         GRUESO_VIDRIO, ANCHO_VENTANA, ALTO_VENTANA)
+
+    _objeto("muros_edificio", bm_muros, mats["muro"], colision=True)
+    _objeto("ventanas_marco", bm_marco, mats["acero"])
+    _objeto("ventanas_vidrio", bm_vidrio, mats["vidrio"])
+
+    # Los forjados: un octógono por planta que sobresale de los muros y
+    # dibuja la banda horizontal por la que se distingue cada planta.
+    # (Sin UV: el material `muro` no lleva textura.)
+    for planta in range(NUM_PLANTAS + 1):
+        z_banda = -GRUESO_CUBIERTA - planta * ALTO_PLANTA
+        bm_f = _octogono_bm(RADIO_EDIFICIO + GRUESO_FORJADO, GRUESO_FORJADO)
+        bmesh.ops.translate(bm_f, vec=(0, 0, z_banda - GRUESO_FORJADO), verts=bm_f.verts)
+        _objeto(f"forjado_{planta}", bm_f, mats["muro"], colision=True)
+
+
+def _agua(mat):
+    """El plano de la inundación: azul, transparente y SIN colisión (por
+    ahora es solo lo que se ve; el mecanismo de subida llega con los
+    niveles). `NIVEL_AGUA` es la cota hasta la que llega el agua."""
+    bm = bmesh.new()
+    h = LADO_AGUA / 2
+    v = [
+        bm.verts.new((-h, -h, 0)),
+        bm.verts.new((h, -h, 0)),
+        bm.verts.new((h, h, 0)),
+        bm.verts.new((-h, h, 0)),
+    ]
+    bm.faces.new(v)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    agua = _objeto("agua", bm, mat)
+    agua.location = (0, 0, NIVEL_AGUA)
 
 
 def _pilares(mat):
-    """Ocho pilares que sostienen la cubierta: cada uno toca por arriba
-    con la base de la losa (z = -GRUESO_CUBIERTA)."""
+    """Ocho pilares que sostienen el alero, empotrados en las ESQUINAS del
+    edificio: cada uno toca por arriba con la base de la losa
+    (z = -GRUESO_CUBIERTA), se cruza con el muro y el forjado de la esquina
+    y por abajo se hunde en el agua. En las esquinas no queda rendija (antes
+    estaban en el centro de la cara, a 1,4 m de los muros)."""
     for i in range(NUM_PILARES):
-        angulo = 2 * math.pi * i / NUM_PILARES
-        pilar = _objeto(f"pilar_{i}", _cilindro_bm(RADIO_PILAR, LARGO_PILAR), mat, colision=True)
+        angulo = FASE_PILARES + 2 * math.pi * i / NUM_PILARES
+        pilar = _objeto(f"pilar_{i}", _cilindro_bm(RADIO_PILAR, LARGO_PILAR, lados=16), mat, colision=True)
         pilar.location = (
             RADIO_PILARES * math.cos(angulo),
             RADIO_PILARES * math.sin(angulo),
@@ -389,7 +652,7 @@ def _cajas(mats):
                 _caja_bm(LADO_CAJA, LADO_CAJA, LADO_CAJA),
                 mats["caja"], colision=True,
             )
-            caja.location = (x, y, nivel * LADO_CAJA)
+            caja.location = (x * ESCALA, y * ESCALA, nivel * LADO_CAJA)
             _uv(caja)
 
 
@@ -404,7 +667,7 @@ def _muretes(mat):
     ]
     for i, (x, y, giro) in enumerate(muretes):
         murete = _objeto(f"murete_{i}", _caja_bm(LARGO_MURETE, GRUESO_MURETE, ALTO_MURETE), mat, colision=True)
-        murete.location = (x, y, 0)
+        murete.location = (x * ESCALA, y * ESCALA, 0)
         murete.rotation_euler = (0, 0, giro)
         _uv(murete)
 
@@ -413,43 +676,101 @@ def _decorado(mats):
     """Lo que da vida a la azotea: ventiladores, tuberías y el depósito
     de agua. Todo objeto aparte, para que el panel de datos cuente."""
     for i, (x, y) in enumerate([(6, -10), (-6, -10), (6, 10), (-6, 10)]):
-        ventilador = _objeto(f"ventilador_{i}", _caja_bm(1.0, 1.0, 0.8), mats["metal"], colision=True)
-        ventilador.location = (x, y, 0)
+        ventilador = _objeto(f"ventilador_{i}", _caja_bm(1.0 * ESCALA, 1.0 * ESCALA, 0.8 * ESCALA), mats["metal"], colision=True)
+        ventilador.location = (x * ESCALA, y * ESCALA, 0)
         _uv(ventilador)
 
     for i, (x, y) in enumerate([(13, -3), (-13, -3), (13, 3), (-13, 3)]):
-        tubo = _objeto(f"tuberia_{i}", _cilindro_bm(0.2, 2.0), mats["acero"], colision=True)
-        tubo.location = (x, y, 0)
+        tubo = _objeto(f"tuberia_{i}", _cilindro_bm(0.2 * ESCALA, 2.0 * ESCALA, lados=12), mats["acero"], colision=True)
+        tubo.location = (x * ESCALA, y * ESCALA, 0)
         _uv(tubo)
 
-    base = _objeto("deposito_base", _caja_bm(3.4, 3.4, 0.4), mats["acero"], colision=True)
-    base.location = (-7, 7, 0)
+    base = _objeto("deposito_base", _caja_bm(3.4 * ESCALA, 3.4 * ESCALA, 0.4 * ESCALA), mats["acero"], colision=True)
+    base.location = (-7 * ESCALA, 7 * ESCALA, 0)
     _uv(base)
-    deposito = _objeto("deposito", _cilindro_bm(1.5, 2.5, lados=12), mats["metal"], colision=True)
-    deposito.location = (-7, 7, 0.4)
+    deposito = _objeto("deposito", _cilindro_bm(1.5 * ESCALA, 2.5 * ESCALA, lados=24), mats["metal"], colision=True)
+    deposito.location = (-7 * ESCALA, 7 * ESCALA, 0.4 * ESCALA)
     _uv(deposito)
 
 
 def _antena(mats):
-    """La antena vieja de la azotea: la meta del juego. Base, mástil y
-    plato; el punto hasta el que hay que llegar es un vacío con `tipo`."""
-    base = _objeto("antena_base", _caja_bm(1.2, 1.2, 0.3), mats["acero"], colision=True)
+    """La antena vieja de la azotea: la meta del juego. Base, mástil a
+    bandas blancas y rojas (así se pintan las antenas reales para que se
+    vean), plato; el punto hasta el que hay que llegar es un vacío con
+    `tipo`. El mástil es lo más alto del escenario: si no, la torre lo
+    tapa y no se distingue desde lejos."""
+    base = _objeto("antena_base", _caja_bm(1.2 * ESCALA, 1.2 * ESCALA, 0.3 * ESCALA), mats["acero"], colision=True)
     base.location = (0, 0, ALTO_TARIMA)
     _uv(base)
 
-    mastil = _objeto("antena_mastil", _cilindro_bm(0.15, 4.0), mats["acero"], colision=True)
-    mastil.location = (0, 0, ALTO_TARIMA + 0.3)
-    _uv(mastil)
+    # El mástil en DOS mallas (una por color), no en NUM_BANDAS sueltas:
+    # ocho objetos serían ocho llamadas de dibujo más en el panel.
+    z_base = ALTO_TARIMA + 0.3 * ESCALA
+    alto_banda = ALTO_MASTIL / NUM_BANDAS
+    bm_blanco = bmesh.new()
+    bm_rojo = bmesh.new()
+    for i in range(NUM_BANDAS):
+        # Par = blanco, impar = rojo: con NUM_BANDAS par, el tramo de
+        # arriba queda rojo, que es como se ve en las antenas reales.
+        bm = bm_blanco if i % 2 == 0 else bm_rojo
+        _cilindro_en(bm, (0, 0, z_base + i * alto_banda), RADIO_MASTIL, alto_banda, lados=12)
+    mastil_blanco = _objeto("antena_mastil_blanco", bm_blanco, mats["antena_blanco"], colision=True)
+    mastil_rojo = _objeto("antena_mastil_rojo", bm_rojo, mats["antena_rojo"], colision=True)
+    _uv(mastil_blanco)
+    _uv(mastil_rojo)
 
     # El plato: un cono cortado, inclinado para mirar al norte.
     bm = bmesh.new()
-    bmesh.ops.create_cone(bm, cap_ends=True, cap_tris=False, segments=12, radius1=1.1, radius2=0.15, depth=0.4)
+    bmesh.ops.create_cone(bm, cap_ends=True, cap_tris=False, segments=12,
+                          radius1=1.1 * ESCALA, radius2=0.15 * ESCALA, depth=0.4 * ESCALA)
     plato = _objeto("antena_plato", bm, mats["metal"])
-    plato.location = (0, 0, ALTO_TARIMA + 3.4)
+    plato.location = (0, 0, z_base + ALTO_PLATO)
     plato.rotation_euler = (math.radians(-60), 0, 0)
     _uv(plato)
 
     vacio("antena", 0, 0, ALTO_TARIMA, "antena")
+
+
+def _obstaculos(mats, y_puente):
+    """Lo que obliga a moverse en el puente y en la isla (petición del
+    2026-12-03). En el puente, una valla de borde a borde: a los lados está
+    el vacío, así que no se rodea, se salta. En la isla, un murete que
+    parte el paso y cajas que impiden ir en línea recta hasta la chispa."""
+    # ── El puente ────────────────────────────────────────────────────
+    # 1,2 m de alto: por debajo del salto de ~1,5 m que da el robot, así
+    # que se salta, pero obliga a frenar justo en medio del vano.
+    valla = _objeto(
+        "valla_puente",
+        _caja_bm(ANCHO_PUENTE, GRUESO_VALLA, ALTO_VALLA),
+        mats["acero"], colision=True,
+    )
+    valla.location = (0, y_puente + (FRACCION_VALLA - 0.5) * LARGO_PUENTE, 0)
+    _uv(valla)
+
+    # ── La isla ──────────────────────────────────────────────────────
+    # El murete, justo al salir del puente: hay que elegir lado antes de
+    # llegar a la chispa. Ahí la isla mide ~9,7 m de ancho y el murete
+    # 5,4, así que deja ~2,1 m de paso a cada lado: se pasa de lado, pero
+    # no en línea recta. (Con 6,3 m y más al norte solo quedaban 0,9 m.)
+    murete = _objeto(
+        "murete_isla",
+        _caja_bm(LARGO_MURETE_ISLA, GRUESO_MURETE, ALTO_MURETE),
+        mats["losa"], colision=True,
+    )
+    murete.location = (0, Y_ISLA + Y_MURETE_ISLA, 0)
+    _uv(murete)
+
+    # Cajas: una apilada junto a la chispa y dos sueltas. Todas a más de
+    # 1,5 m del centro, para no tapar el punto de recogida.
+    for i, (dx, dy, niveles) in enumerate([(-2.2, 1.0, 2), (2.0, 1.6, 1), (-0.6, 2.6, 1)]):
+        for nivel in range(niveles):
+            caja = _objeto(
+                f"caja_isla_{i}_{nivel}",
+                _caja_bm(LADO_CAJA, LADO_CAJA, LADO_CAJA),
+                mats["caja"], colision=True,
+            )
+            caja.location = (dx * ESCALA, Y_ISLA + dy * ESCALA, nivel * LADO_CAJA)
+            _uv(caja)
 
 
 def _puntos():
@@ -458,14 +779,15 @@ def _puntos():
     suelo del sitio; `rotacion` es hacia dónde mira al aparecer."""
     apariciones = [(11, 5), (-11, 5), (11, -5), (-11, -5), (0, 12), (0, -13)]
     for i, (x, y) in enumerate(apariciones):
-        vacio(f"aparicion_{i}", x, y, 0, "aparicion", rotacion=_hacia(x, y), altura=0.5)
-    vacio("chispa", 0, Y_ISLA, 0, "chispa", altura=1.0)
-    vacio("turbo_este", X_TERRAZA, 0, ALTO_TERRAZA, "turbo", altura=0.5)
-    vacio("turbo_oeste", -X_TERRAZA, 0, ALTO_TERRAZA, "turbo", altura=0.5)
+        px, py = x * ESCALA, y * ESCALA
+        vacio(f"aparicion_{i}", px, py, 0, "aparicion", rotacion=_hacia(px, py), altura=0.5 * ESCALA)
+    vacio("chispa", 0, Y_ISLA, 0, "chispa", altura=1.0 * ESCALA)
+    vacio("turbo_este", X_TERRAZA, 0, ALTO_TERRAZA, "turbo", altura=0.5 * ESCALA)
+    vacio("turbo_oeste", -X_TERRAZA, 0, ALTO_TERRAZA, "turbo", altura=0.5 * ESCALA)
 
 
 def _materiales():
-    """Los seis materiales del escenario, con el color ya en lineal."""
+    """Los materiales del escenario, con el color ya en lineal."""
     return {
         "suelo": material("suelo", COLOR_SUELO, rugosidad=0.95),
         "losa": material("losa", COLOR_LOSA, rugosidad=0.9),
@@ -473,6 +795,11 @@ def _materiales():
         "acero": material("acero", COLOR_ACERO, rugosidad=0.5, metalico=0.25),
         "madera": material("madera", COLOR_MADERA, rugosidad=0.85),
         "caja": material("caja", COLOR_CAJA, rugosidad=0.95),
+        "muro": material("muro", COLOR_MURO, rugosidad=0.95),
+        "vidrio": material("vidrio", COLOR_VIDRIO, rugosidad=0.15, metalico=0.3),
+        "agua": material("agua", COLOR_AGUA, rugosidad=0.15, alpha=0.8),
+        "antena_blanco": material("antena_blanco", COLOR_ANTENA_BLANCO, rugosidad=0.6),
+        "antena_rojo": material("antena_rojo", COLOR_ANTENA_ROJO, rugosidad=0.6),
     }
 
 
@@ -484,14 +811,17 @@ def _construir():
     _terraza_y_rampa(mats, +1, "este")
     _terraza_y_rampa(mats, -1, "oeste")
     _torre(mats)
-    _isla(mats["suelo"])
+    y_puente = _isla(mats)
+    _edificio(mats)
     _pilares(mats["acero"])
     _cajas(mats)
     _muretes(mats["losa"])
-    _muelle(8.9, 8.9, 0, 45, mats, "noreste")
-    _muelle(-8.9, -8.9, 0, 225, mats, "suroeste")
+    _muelle(8.9 * ESCALA, 8.9 * ESCALA, 0, 45, mats, "noreste")
+    _muelle(-8.9 * ESCALA, -8.9 * ESCALA, 0, 225, mats, "suroeste")
     _decorado(mats)
     _antena(mats)
+    _obstaculos(mats, y_puente)
+    _agua(mats["agua"])
     _puntos()
 
 

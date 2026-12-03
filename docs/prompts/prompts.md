@@ -389,6 +389,143 @@ que la documentación esté al día» es un hallazgo como cualquier otro: checks
 commits pueden estar al día mientras el registro de prompts y el «estado real»
 se quedan atrás.
 
+### 2026-12-02 Ampliación del escenario: escala ×1,5, dos plantas y agua
+
+**Herramienta:** OpenCode · MiMo-V2.6-Flash Free
+
+**Prompt del plan (agente Build):**
+Orden mía a petición propia, para que la azotea no quedara pequeña:
+«sube todo el escenario a ×1,5», «que el edificio tenga sus **dos plantas**
+con muros, forjados y ventanas» y «añade el **agua de la inundación**». Los
+ficheros de esa ampliación son `herramientas/blender/azotea.py`,
+`src/config.ts`, `src/mundo/escena.ts` y `capturas/captura.png`.
+*Nota: no se conserva el texto literal; esta entrada se reconstruyó el
+2026-12-03 a partir de los cambios sin confirmar y de la nota de
+`AGENTS.md` sobre el commit `b190d72`.*
+
+**Qué corregí del plan:**
+- `ESCALA = 1.5` se aplica a **todas** las medidas lineales (los ángulos y
+  contadores no), así que cambiar una sola cifra recoloca el escenario entero.
+- El edificio pasó a 2 plantas: muros, forjados y **48 ventanas** (24 por
+  planta) en `herramientas/blender/azotea.py`.
+- El agua es un plano azul transparente en `NIVEL_AGUA`; al principio cubría
+  la planta baja entera (−4×ESCALA), que es lo que se arregla el 2026-12-03.
+- Con la ampliación crecieron las sombras: `solPosicion`, `sombraLado`,
+  `normalBias` y `camaraPosicion` pasan a `src/config.ts` (hallazgo 3 de la
+  revisión del 2026-12-02: había números sueltos en `escena.ts`).
+- Resultado: 73 mallas, 4 618 triángulos y 300 kB (antes 66 / 1 092 / 110).
+
+**Diffs que rechacé o deshice (/undo) y por qué:** Ninguno.
+
+**Funcionaba a la primera:** sí — `npm run build` en verde y captura sin
+errores con el edificio de dos plantas y el agua.
+
+**Qué aprendí:** si una medida puede cambiar otra vez, se escribe como
+`n × ESCALA` y no como un número suelto; y toda la ampliación entró por el
+guion de Blender, sin tocar el `.glb` a mano (ADR-0004).
+
+### 2026-12-03 Ajustes del escenario a petición (agua, isla, obstáculos, antena y cámara)
+
+**Herramienta:** OpenCode · MiMo-V2.6-Flash Free
+
+**Prompt del plan (agente Build):**
+Varias órdenes mías seguidas, con el chat de por medio: repasar la web de la
+sesión 02 contra `docs/check/sesion-02.md` y actualizar ADR, prompts y README
+si se justificaba; y luego, sobre la captura, «**el agua debería ser más
+baja**» (primero lo entendí mal y pregunté; era el *nivel* del agua, no otra
+cosa), «**separa más la isla**», «**obstáculos en el puente y en la isla**»,
+«**sube la antena y píntala de otro color**: las antenas suelen ser de metal
+y a cierta altura se pintan de blanco y rojo para que se vea mejor» y
+«**la cámara empieza muy alta**».
+
+**Qué corregí del plan:**
+- **Dos errores míos, encontrados volcando las cotas con Blender en vez de
+  fiarme de la captura:**
+  1. El pilar del puente lo anclé en el borde de la losa, pero `_cilindro_bm`
+     construye hacia arriba → salía una barra de 13 m para el cielo. Ahora se
+     ancla en `NIVEL_AGUA` y sube hasta el fondo de la losa.
+  2. Al reescribir `_isla` me salté el `translate` de la losa: la isla quedaba
+     2,25 m **más alta** que el puente y los obstáculos salían enterrados
+     dentro.
+- **Un fallo real del juego, no mío:** `lejos: 200` recortaba la cara de
+  enfrente de la cúpula (radio 150 + 54 m de cámara = 204) y salía un
+  **agujero negro en el cielo**. Detectado porque la mancha negra *no
+  desaparecía con las sombras apagadas*, y confirmado con un rayo por el píxel
+  en Blender: no tocaba nada → era cielo recortado. Subido a 300.
+- Escenario (todo en `herramientas/blender/azotea.py`, medidas como constantes):
+  - `NIVEL_AGUA` pasa a la base del edificio (`-(GRUESO_CUBIERTA + NUM_PLANTAS × ALTO_PLANTA)` = −14,25 m): se ven las dos plantas.
+  - `Y_ISLA` 22 → 27; el puente ya no lleva cifra a mano, mide el hueco real
+    por **apotema** (12,78 m) y se recalcula solo; nuevo pilar de soporte.
+  - Obstáculos: valla de 1,2 m de borde a borde en el puente (por debajo del
+    salto de ~1,5 m de `docs/diseno.md`) y, en la isla, un murete que deja
+    ~2,1 m a cada lado más 3 cajas (una apilada).
+  - Antena: mástil de 13,5 m a **bandas blancas y rojas** (`NUM_BANDAS = 8`,
+    dos mallas, una por color) — es lo más alto del escenario (16,2 m frente a
+    13,5 de la torre).
+- Cámara (`src/config.ts` + `src/mundo/escena.ts`): Y de 21 a 14 (la vista era
+  tan cenital que se perdían las plantas de abajo), mirada girada al norte
+  para que la isla y el puente no se salieran por el borde, y sombra ampliada
+  (`sombraLado` 45 → 52, `sombraLejos` 120 → 140) hasta la isla.
+- Documentación: README reescrito, estas entradas de prompts, verificación del
+  ADR-0004 con las cifras nuevas y `__pycache__/` al `.gitignore`.
+
+**Diffs que rechacé o deshice (/undo) y por qué:**
+Deshecha la prueba de capturar con las sombras apagadas
+(`shadowMap.enabled = true` otra vez): era un experimento para localizar la
+mancha negra, no un cambio del juego.
+
+**Funcionaba a la primera:** no. Tres fallos seguidos (pilar hacia arriba,
+isla alta, agujero en el cielo), los tres corregidos el mismo día.
+
+**Qué aprendí:** una captura sola no basta para juzgar geometría: el volcado
+de bounding boxes desde Blender dice de verdad dónde está cada pieza, y un rayo
+por el píxel dudoso dice qué hay en esa posición; si una mancha **no se va con
+las sombras apagadas**, el siguiente sospechoso es el plano lejano de la
+cámara; y cuando un cambio obliga a mover la vista inicial, conviene mirar
+**hacia dónde mira** la cámara, no solo a qué altura está.
+
+### 2026-12-03 Revisión: pilares de la base grande y base de la isla
+
+**Herramienta:** OpenCode · MiMo-V2.6-Flash Free
+
+**Prompt del plan (agente Build):**
+El usuario, mientras revisaba la captura: «ESTOY REVISANDO y a la isla le
+faltan pilares o alguna base sino parece que este volando puede ser un
+helipuerto. y los pilares de la base grande hay que integrarlos mas en la
+estructura tiene huecos».
+
+**Qué corregí del plan:**
+- Primero el algoritmo (3 pasos: medir → cambiar el guion → verificar con el
+  volcado de cajas), y medir antes de tocar nada: los 8 pilares estaban en el
+  **centro de cada cara** del octógono, a 1,4 m de los muros → rendija de aire
+  entre pilar y fachada, y encima tapaban la ventana del medio.
+- Cambios, todos en `herramientas/blender/azotea.py`:
+  - `FASE_PILARES = π/8` → los pilares pasan a las **esquinas** (22,5° + k·45°)
+    y `RADIO_PILARES = RADIO_EDIFICIO + 0,5×ESCALA` los empotra 0,45 m dentro
+    del vértice del muro: ya no hay hueco ni ventana tapada.
+  - `HUNDIMIENTO_PILAR = 0,6×ESCALA`: se hunden por debajo del agua; acabando
+    a ras de la cota su cara inferior quedaba coplana con el plano del agua.
+  - Base de la isla: `GRUESO_ZOCALO_ISLA` + `RADIO_ZOCALO_ISLA` (un octógono
+    estrecho bajo la losa, que le da cuerpo) y 4 pilares que bajan de él hasta
+    el agua, **en una sola malla** (+2 llamadas de dibujo, no 4).
+- **Error mío, detectado antes de exportar**: los pilares de la isla salían en
+  el origen del escenario (olvidé `pilares.location = (0, Y_ISLA, 0)`); lo
+  enseñó el volcado de cajas, no la captura.
+- Verificado con una cámara baja (prueba deshecha después) que la isla apoya y
+  que los pilares se empotran en las esquinas; luego captura final.
+
+**Diffs que rechacé o deshice (/undo) y por qué:** la posición de cámara de
+prueba `[-36, 1, -50]` (marcada `PRUEBA-BAJA`): solo servía para mirar el
+zócalo; `camaraPosicion` volvió a `[-44, 14, -30]`.
+
+**Funcionaba a la primera:** a medias — la geometría, sí; el olvido de colocar
+la malla de los pilares, no.
+
+**Qué aprendí:** «parece que vuela» casi siempre es un problema de **ángulo de
+vista**: conviene hacer una captura baja además de la de costumbre; y el
+volcado de bounding boxes detecta un objeto mal colocado (en el origen) antes
+de gastar una exportación y una captura.
+
 <!-- Los prompts se van añadiendo a partir de aquí, en orden cronológico. -->
 
 ## Pendientes de registrar

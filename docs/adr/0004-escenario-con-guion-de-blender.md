@@ -79,3 +79,26 @@ Hecha el 2026-11-30 (sesión 2):
 - Comprobación de reproducibilidad: subiendo `ALTO_TORRE` de 8 a 10 y
   reexportando, la torre crece y el techo, el muelle y la propiedad
   `altura` del ascensor se recolocan solos (luego se volvió a 8).
+
+Revisada de nuevo el 2026-12-03, tras tres cambios hechos **solo tocando el
+guion** (la ampliación del 2026-12-02 y los ajustes del 2026-12-03: escala
+×1,5, edificio de 2 plantas, agua más baja, isla más separada con su puente,
+obstáculos, antena a bandas, base de la isla y pilares de la base reasignados):
+
+- El mismo comando regenera `public/modelos/azotea.glb`: **83 mallas, 5 262
+  triángulos, 342 kB** (10 marcas con `tipo`, ADR-0005).
+- Sigue sin meterse geometría a mano en `src/` ni tocar el `.glb`: cada cambio
+  fue una constante del guion y una reexportación.
+- Reproducibilidad confirmada con dependencias que **no** son cifras fijas:
+  `LARGO_PUENTE` se calcula del hueco real por apotema (mide solo el espacio
+  entre cubierta e isla) y `NIVEL_AGUA` se deduce de `NUM_PLANTAS` y
+  `ALTO_PLANTA`, así que mover `Y_ISLA` o añadir una planta no deja piezas
+  sueltas ni rendijas.
+- Ajustes de la revisión del 2026-12-03 medidos sobre las cajas del modelo,
+  no a ojo: los 8 pilares de la base pasaron del centro de cada cara a las
+  **esquinas** (`FASE_PILARES = π/8`, `RADIO_PILARES = RADIO_EDIFICIO + 0,5`),
+  con lo que su cara interior queda 0,45 m **dentro** del vértice del muro
+  (antes dejaban una rendija de 1,4 m y tapaban la ventana del medio); y la
+  isla ganó zócalo + 4 pilares que bajan desde él hasta 0,9 m bajo el agua.
+- Presupuesto del curso (200 llamadas / 300 000 triángulos): la última
+  captura da **168 llamadas y 18 396 triángulos**.

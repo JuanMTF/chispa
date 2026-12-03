@@ -135,20 +135,31 @@ Prohibido modificar sin que el usuario lo pida expresamente:
    detecta antes de subir nada.
 6. **Sesión 2 hecha el 2026-11-30** (commit `098f1b7`, tag `sesion-02`):
    `herramientas/blender/azotea.py` construye el escenario y exporta
-   `public/modelos/azotea.glb` (66 mallas, 1 092 triángulos, 110 kB);
+   `public/modelos/azotea.glb` (**83 mallas, 5 262 triángulos, 342 kB**:
+   la ampliación del 2026-12-02, a petición del usuario —`ESCALA = 1.5` en
+   todas las medidas, las **2 plantas del edificio** con muros, forjados y
+   48 ventanas, y el **plano de agua** de la inundación en `NIVEL_AGUA`— y
+   los ajustes del 2026-12-03 —agua a ras de la base del edificio, isla más
+   separada con su puente, zócalo y 4 pilares, obstáculos en puente e isla,
+   antena a bandas blancas y rojas, y los 8 pilares de la base grande
+   **empotrados en las esquinas** del edificio—);
    `src/mundo/azotea.ts` carga el GLB leyendo `userData` (ADR-0005) y devuelve
    las marcas; `src/mundo/texturas.ts` (losas en canvas: color, normales,
    rugosidad); `src/mundo/cielo.ts` (cúpula, niebla, 48 nubes instanciadas,
-   entorno PMREM); luz y cielo ajustados en `src/config.ts`; HUD con panel de
-   datos; `CREDITOS.md`; ADR-0004 y ADR-0005. Verificado el 2026-12-02:
-   `npm run build` y `npx tsc --noEmit` en verde.
-   ⚠️ **Pendientes de la revisión del 2026-12-02** (sin tocar, a la espera de
-   que el usuario lo pida): `azotea.py` usa `nodes["Principled BSDF"]`, que
-   revienta con `KeyError` en Blender con interfaz en español (hay que
-   buscarlo por `node.type`); el puente deja ~16 cm de hueco con la isla
-   (`borde_isla` usa el circunradio en vez del apotema); y `normalBias` y la
-   posición de la cámara siguen como números sueltos en `escena.ts` en vez de
-   en `config.ts`.
+   entorno PMREM); luz, cámara y sombra ajustados en `src/config.ts`; HUD con
+   panel de datos; `CREDITOS.md`; ADR-0004 y ADR-0005.
+   Verificado el 2026-12-02: `npm run build` (tsc incluido) en verde y
+   captura sin errores. Arreglados en esa misma revisión los tres pendientes
+   que había: el nodo de material se busca por `node.type` (antes reventaba
+   con Blender en español), el puente mide por apotema (hueco de 16 cm
+   cerrado) y `camaraPosicion`, `normalBias` y `sombraLejos` viven ahora en
+   `config.ts` en vez de sueltos en `escena.ts`.
+   Verificado el 2026-12-03: `npm run build` (tsc incluido) en verde y
+   captura de **168 llamadas y 18 396 triángulos** (presupuesto 200 / 300
+   000). En esa revisión se bajó la cámara (Y 21 → 14), se giró al norte la
+   mirada para que se vean isla y puente, y se subió `lejos` de 200 a 300:
+   con 200 la cara de enfrente de la cúpula (radio 150 + 54 m de cámara) se
+   recortaba y salía **un agujero negro en el cielo**.
 7. **Todavía NO existen**: `npm run pruebas` (llega en la sesión 4, con las
    reglas) ni `public/modelos/robot.glb` (llega en la sesión 3).
 8. **Git**: `init` y primer commit el 2026-11-29; tag local `sesion-02` puesto
