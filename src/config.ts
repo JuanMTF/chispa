@@ -45,6 +45,11 @@ export const config = {
    *  porque la isla y el puente (lo nuevo del escenario) están AL NORTE y
    *  desde el sureste los tapaba la torre. */
   camaraPosicion: [-44, 14, -30] as const,
+  /** A qué punto mira la cámara al arrancar (el centro de mirada de los
+   *  OrbitControls): 1 m de altura y girado al noroeste por lo mismo que la
+   *  posición —la isla y el puente están al norte y desde el sureste los
+   *  tapaba la torre—. */
+  camaraMirada: [0, 1, -12] as const,
   /** Peso del mapa de entorno (el cielo reflejado): sube → el metal brilla más,
    *  pero demasiado aplana las caras (todo lo tiñe de azul del cielo). */
   entorno: 0.45,
@@ -62,4 +67,15 @@ export const config = {
   /** La niebla empieza a notarse a `nieblaCerca` y satura en `nieblaLejos`. */
   nieblaCerca: 70,
   nieblaLejos: 190,
+
+  // ── Personaje (sesión 3, vista previa) ──────────────────────────
+  /** Altura a la que se normaliza el robot cargado, en metros: el modelo
+   *  trae su propia escala (el tropiezo de la sesión: medido en crudo sale
+   *  100 veces mayor) y esta cifra lo iguala al suelo sin importar de dónde
+   *  venga el GLB. */
+  personajeAlto: 1.8,
+  /** Dónde sale el robot en la azotea: [x, y, z] en metros (los pies, en y). */
+  personajePosicion: [-12, 0, -17] as const,
+  /** Color de la vista previa en el material `Main` (cada robot tendrá el suyo). */
+  personajeColor: "#f2f2f2",
 } as const;

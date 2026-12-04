@@ -526,6 +526,107 @@ vista**: conviene hacer una captura baja además de la de costumbre; y el
 volcado de bounding boxes detecta un objeto mal colocado (en el origen) antes
 de gastar una exportación y una captura.
 
+### 2026-12-03 Lote 3: puerta y rejillas de la torre, X de los muelles y depósito detallado
+
+**Herramienta:** OpenCode · MiMo-V2.6-Flash Free
+
+**Prompt del plan (agente Build):**
+Varias órdenes seguidas del usuario sobre la captura (no se conserva el texto
+literal; esta entrada se reconstruyó el 2026-12-04 de los comentarios
+«petición 2026-12-03» del guion): una **puerta de servicio** y **rejillas de
+ventilación** en la torre («la cara este quedaba oculta detrás del edificio»,
+así que la pieza se mudó a la **oeste**, con el ascensor), **X amarillas
+delante de cada muelle** para que se distingan del suelo desde la cámara, y
+el **depósito de agua** convertido en pieza de decorado: cuerpo acanalado,
+escalera lateral, tapa levantada y placa con el nombre del centro.
+
+**Qué corregí del plan:**
+- Primero el algoritmo (constantes → funciones nuevas → materiales →
+  reexportar y verificar), y todas las medidas como constantes nuevas
+  (`ANCHO_PUERTA`, `NUM_LAMAS`, `TEXTO_DEPOSITO`…).
+- Las **letras de la placa**: el exportador de GLB no saca curvas, así que
+  `_texto_malla()` crea el objeto FONT y lo convierte en malla; con
+  `resolution_u = 3` las letras pesan un tercio (con el tesselado por
+  defecto el GLB se iba a 800 kB).
+- Las tres **X de los muelles van en UNA sola malla** (`marcas_muelle`):
+  suman una llamada de dibujo, no tres, y sin colisión el robot las pisa.
+- El ventilador de la esquina suroeste se mudó dos veces: de `(-6,-10)` a
+  `(-6,-4)` (se metía en el ascensor) y luego a `(-6,-5)` (montaba la
+  esquina de la terraza oeste).
+- El depósito pasó de 2 mallas a 5 (`base`, `cuerpo`, `agua`, `tapa`,
+  `escalera`, `placa`, `letras`): cada pieza aparte, para que el panel de
+  datos la cuente; todo sale de `X_DEPOSITO`/`Y_DEPOSITO`, así que mover
+  una constante mueve la pieza entera.
+- Resultado: **93 mallas, 9 074 triángulos, 534 kB** (antes 83 / 5 262 /
+  342).
+
+**Diffs que rechacé o deshice (/undo) y por qué:** Ninguno.
+
+**Funcionaba a la primera:** sí — `npm run build` en verde y captura sin
+errores. Sí hubo cruces de geometría heredados de esta tanda, que es lo que
+se arregla el 2026-12-04.
+
+**Qué aprendí:** cada material nuevo necesita su entrada en `_materiales()`
+y el GLB binario no se toca a mano: hasta el texto pasa por el guion
+(ADR-0004); y al añadir muebles conviene mirar **dónde quedan los que ya
+estaban**, porque un ventilador o una caja pueden acabar dentro de una pieza
+nueva sin que se vea en la primera captura.
+
+### 2026-12-04 Arreglo de todos los cruces del escenario y documentación al día
+
+**Herramienta:** OpenCode · MiMo-V2.6-Flash Free
+
+**Prompt del plan (agente Build):**
+«**SI AREGLALO TODO Y PASAMOS AL SIGUIENTE PASO**», respondiendo a mi
+pregunta sobre si actualizar también `AGENTS.md` y `docs/prompts/prompts.md`
+además del guion de Blender: repasar **todos** los cruces del escenario (los
+nuevos del lote 3 y los previos), dejar build y captura en verde, actualizar
+la documentación desfasada y arrancar la sesión 3.
+
+**Qué corregí del plan:**
+- Primero el algoritmo (4 pasos: medir cruces con Blender → clasificarlos →
+  cambiar el guion → reexportar y re-verificar), y **clasificar antes de
+  tocar**: de 20 flags, 8 eran cruces reales y 12 de diseño o falsos
+  positivos de bbox (rejillas empotradas en el muro, hoja dentro del marco,
+  letras sobre la placa, bandas de la antena, puerta sobre la plataforma).
+- Cambios en `herramientas/blender/azotea.py`, todos medidos con volcado de
+  bounding boxes:
+  1. `caja_12` de la casilla `(-5,-7)` a `(-4,-6)`: salía del ascensor.
+  2. Pila de `caja_05/06` de `(-4,-14)` a `(-3,-14)`: se clavaba en el
+     `murete_3` (cruce previo).
+  3. `ventilador_1` de `(-6,-4)` a `(-6,-5)`: montaba la esquina de
+     `terraza_oeste` (cruce previo).
+  4. `X_DEPOSITO` de `-7` a `-4,8` (×ESCALA): el depósito completo (base,
+     cuerpo, escalón y placa) se comía la `rampa_oeste` (cruce previo); al
+     avanzar chocó con `caja_10`, que se mudó de `(-6,9)` a `(-2,6)`.
+- La **puerta sobre la plataforma del ascensor NO se tocó**: un barrido de
+  rayos por la captura mostró la hoja encima y el ascensor justo debajo — se
+  lee como puerta sobre la plataforma, que es el diseño; cualquier «arreglo»
+  (hueco al ras o puerta flotando) lo dejaría peor.
+- Verificación: `limpio.py` (volcado de intersecciones entre mallas) →
+  **0 cruces reales**; `npm run build` en verde; captura sin errores con
+  **188 llamadas y 26 020 triángulos** (presupuesto 200 / 300 000).
+- Documentación: entrada nueva en este fichero (faltaba la del lote 3),
+  bloque «estado real» de `AGENTS.md`, cifras de `README.md` y
+  `docs/check/sesion-02.md`.
+
+**Diffs que rechacé o deshice (/undo) y por qué:** Ninguno.
+
+**Funcionaba a la primera:** a medias — los 4 arreglos funcionaron a la
+primera, pero al mover el depósito apareció un cruce nuevo (`caja_10`) que
+hubo que mover también.
+
+**Qué aprendí:** un cruce se juzga **mirándolo**, no solo con la bbox: la
+puerta sobre el ascensor era de diseño y las cajas de la franja marrón
+también; para juzgarlo sirvió un barrido de rayos por zonas de la captura
+(dice qué pieza ocupa cada píxel) cuando las lecturas de imagen me
+devolvían recortes equivocados; mover una pieza grande exige **revisar a
+quién estorbaba antes**, porque el cruce viejo se puede pagar con uno nuevo;
+y la documentación desfasada se detecta con un `grep` de las cifras viejas
+por todo el repo, no a ojo.
+
+
+
 <!-- Los prompts se van añadiendo a partir de aquí, en orden cronológico. -->
 
 ## Pendientes de registrar

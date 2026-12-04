@@ -20,6 +20,7 @@ Registro de qué es de quién en Chispa. Si añades algo externo, apúntalo aqu�
 | Vite (compilador y servidor) | MIT | Evan You y colaboradores |
 | TypeScript | Apache-2.0 | Microsoft |
 | Puppeteer (solo para las capturas de prueba; no se distribuye con el juego) | Apache-2.0 | Google |
+| RobotExpressive (modelo del robot: esqueleto y 14 animaciones) | CC0 | Ejemplos de three.js — https://github.com/mrdoob/three.js/tree/dev/examples/models/gltf/RobotExpressive |
 
 ## Curso
 

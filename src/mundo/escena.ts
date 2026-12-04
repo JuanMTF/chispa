@@ -65,7 +65,7 @@ export function crearEscena(contenedor: HTMLElement): Escena {
   // Mira a media altura, girado hacia el norte: ahí están la isla y el
   // puente; apuntando al centro exacto se salían por el borde de la imagen.
   const controles = new OrbitControls(camara, renderizador.domElement);
-  controles.target.set(0, 1, -12);
+  controles.target.set(...config.camaraMirada);
   controles.enableDamping = true; // movimiento con retardo, más suave
 
   // Al cambiar el tamaño de la ventana hay que recalcular el aspecto:

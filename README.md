@@ -64,9 +64,10 @@ El detalle de qué va en cada carpeta está en [`AGENTS.md`](AGENTS.md).
 ## Estado
 
 - **Sesión 2 completada** (2026-12-03): escenario con guion de Blender
-  (`azotea.glb`: 83 mallas, 5 262 triángulos, 342 kB), texturas en canvas,
+  (`azotea.glb`: 93 mallas, 9 074 triángulos, 534 kB tras el lote 3 y el
+  repaso de cruces del 2026-12-04), texturas en canvas,
   cielo con nubes instanciadas y HUD de datos. Última captura:
-  **168 llamadas de dibujo y 18 396 triángulos**, dentro del presupuesto del
+  **188 llamadas de dibujo y 26 020 triángulos**, dentro del presupuesto del
   curso (200 llamadas / 300 000 triángulos).
 - **Pendiente**: sesión 3 (robot y personaje) y sesión 4 (físicas con Rapier
   y reglas puras con Vitest).

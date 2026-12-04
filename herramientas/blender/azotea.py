@@ -62,6 +62,9 @@ LARGO_RAMPA = 5.0 * ESCALA       # de la cubierta al borde de la terraza
 # ── La torre con su ascensor ───────────────────────────────────────
 # Cambia ALTO_TORRE, reexporta: la torre crece y el ascensor y el
 # muelle de la cúspide se ajustan solos (check de la sesión 2).
+# La puerta de servicio y las rejillas (petición 2026-12-03) van en la
+# cara OESTE: es la que mira a la cámara de juego y a la que llega el
+# ascensor (en la este quedaban ocultos detrás del edificio).
 ALTO_TORRE = 8.0 * ESCALA
 LADO_TORRE = 6.0 * ESCALA        # lado exterior (m)
 GRUESO_PARED = 0.4 * ESCALA
@@ -69,6 +72,15 @@ Y_TORRE = -9.0 * ESCALA          # la torre vive al sur de la cubierta
 GRUESO_TECHO = 0.4 * ESCALA
 ANCHO_ASCENSOR = 4.0 * ESCALA
 GRUESO_ASCENSOR = 0.4 * ESCALA
+ANCHO_PUERTA = 1.5 * ESCALA      # la hoja; el marco añade su canto
+ALTO_PUERTA = 2.2 * ESCALA
+GRUESO_MARCO_PUERTA = 0.12 * ESCALA
+ANCHO_REJILLA = 2.4 * ESCALA
+ALTO_REJILLA = 1.0 * ESCALA
+NUM_LAMAS = 4                    # lamas de cada rejilla
+GRUESO_RESPALDO = 0.08 * ESCALA  # plancha oscura apoyada en la pared
+GRUESO_LAMA = 0.14 * ESCALA      # lo que sobresale cada lama
+ALTO_LAMA = 0.16 * ESCALA        # alto de cada lama
 
 # ── La isla con su puente (al norte) ───────────────────────────────
 RADIO_ISLA = 4.0 * ESCALA
@@ -162,6 +174,50 @@ ALTO_MURETE = 1.0 * ESCALA
 ANCHO_MUELLE = 1.5 * ESCALA
 LARGO_MUELLE = 3.0 * ESCALA
 ALTO_MUELLE = 0.6 * ESCALA       # cuánto sube la cara alta del trampolín (m)
+# La X de suelo que se pinta delante de cada muelle (petición 2026-12-03):
+# sin ella el trampolín se confunde con el suelo desde la cámara. Es
+# pintura, no mueble: no lleva colisión.
+LADO_MARCA = 1.2 * ESCALA        # lado de la X
+ANCHO_BARRA_MARCA = 0.3 * ESCALA  # grosor de cada barra cruzada
+GRUESO_MARCA = 0.06 * ESCALA      # casi ras del suelo
+DISTANCIA_MARCA = 0.15 * ESCALA   # hueco entre el borde bajo y la X
+
+# ── El depósito de agua del decorado (petición 2026-12-03) ─────────
+# Antes era un cilindro liso. Ahora el cuerpo va ACANALADO (láminas de
+# acero), con escalera en un lateral, tapa levantada para ver el agua y
+# placa con el nombre. Cada pieza va en su malla: cinco llamadas donde
+# antes había dos.
+# -4.8 y no -7: con el avance de 2026-12-04 el depósito entero (base,
+# cuerpo, escalón y placa) queda fuera de la rampa oeste, que se lo
+# comía por el lado de poniente.
+X_DEPOSITO = -4.8 * ESCALA
+Y_DEPOSITO = 7.0 * ESCALA
+LADO_BASE_DEPOSITO = 3.4 * ESCALA
+GRUESO_BASE_DEPOSITO = 0.4 * ESCALA
+RADIO_DEPOSITO = 1.5 * ESCALA
+ALTO_DEPOSITO = 2.5 * ESCALA
+NUM_LAMINAS = 24                 # pares de la onda (par = cierra sin costura)
+HENDIDURA_CHAPA = 0.1 * ESCALA   # hondo del acanalado
+RADIO_TAPA = RADIO_DEPOSITO + 0.15 * ESCALA  # sobresale del borde
+LADOS_TAPA = 32                 # cortes alrededor del eje (redondez)
+ANILLOS_TAPA = 6                # cortes de abajo arriba (más = más esfera)
+RADIO_AGUA = RADIO_DEPOSITO - 0.3 * ESCALA  # el agua, por dentro del borde
+# La placa mide ANCHO_PLACA de LONGITUD DE ARCO, no de cuerda: es una
+# banda curva que abraza al tanque (la plana dejaba los bordes flotando
+# en el aire, petición 2026-12-04). Y va a 120° y no a 135°: con sus
+# 76° de media vuelta el borde llegaba hasta 196° y se metía en la
+# escalera (que ocupa 199°-221°).
+CARA_PLACA = 120                 # cara de la placa (la que mira a la cámara)
+CARA_ESCALERA = 210              # cara de la escalera
+ANCHO_PLACA = 4.0 * ESCALA       # longitud de arco del rótulo
+ALTO_PLACA = 1.3 * ESCALA
+GRUESO_PLACA = 0.12 * ESCALA
+SEGMENTOS_PLACA = 16             # trozos rectos con los que se curva la banda
+ALTO_LINEA = 0.4 * ESCALA         # tamaño del texto: 3 líneas caben en la placa
+TEXTO_DEPOSITO = "Aguas potables\nIES Doctor Simarro\n1º DAM"
+ANCHO_ESCALERA = 0.6 * ESCALA
+SECCION_ESCALERA = 0.08 * ESCALA  # sección de montantes y peldaños
+NUM_PELDANOS = 5
 
 # ── Texturas: 1 unidad de UV = 4 m (proyección de cubo) ────────────
 # No se multiplica por ESCALA: las losas siguen midiendo 2 m.
@@ -179,6 +235,10 @@ COLOR_VIDRIO = "#1b2733"         # ventanas: casi negro azulado
 COLOR_AGUA = "#2f6fa8"           # la inundación
 COLOR_ANTENA_BLANCO = "#e9edf2"  # bandas del mástil: blanco y rojo, como
 COLOR_ANTENA_ROJO = "#d2352c"    # las antenas reales (petición 2026-12-03)
+COLOR_MARCA = "#f2c410"          # las X de los muelles: amarillo señalética
+COLOR_CHAPA = "#9fb0c2"          # láminas de acero del depósito (más frío)
+COLOR_PLACA = "#eef1f5"          # rótulo del depósito: blanco de rotulación
+COLOR_TEXTO = "#16324f"          # letras de la placa: azul del instituto
 
 # Ruta de salida: relativa a la raíz del juego, no al CWD.
 RAIZ = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -312,6 +372,108 @@ def _cilindro_bm(radio, alto, lados=8):
     return bm
 
 
+def _acanalado_bm(radio, alto, lados, hendidura):
+    """Cilindro ACANALADO: los vértices impares van hacia dentro, así que
+    las caras quedan como láminas de acero onduladas (el depósito, petición
+    del 2026-12-03). Con `lados` PAR la onda cierra sin costura visible."""
+    bm = bmesh.new()
+    abajo, arriba = [], []
+    for i in range(lados):
+        angulo = 2 * math.pi * i / lados
+        r = radio - (hendidura if i % 2 else 0.0)
+        x, y = r * math.cos(angulo), r * math.sin(angulo)
+        abajo.append(bm.verts.new((x, y, 0)))
+        arriba.append(bm.verts.new((x, y, alto)))
+    for i in range(lados):
+        j = (i + 1) % lados
+        bm.faces.new((abajo[i], abajo[j], arriba[j], arriba[i]))
+    bm.faces.new(arriba)
+    bm.faces.new(list(reversed(abajo)))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    return bm
+
+
+def _semiesfera_bm(radio, lados, anillos):
+    """Media esfera CERRADA para la tapa del depósito (petición 2026-12-04:
+    antes era un disco plano que se levantaba). El borde apoya a ras en el
+    borde del tanque (z = 0) y la cúspide remata arriba; el anillo de abajo
+    se tapa para que la malla sea sólida y la normal mire hacia fuera."""
+    bm = bmesh.new()
+    filas = []
+    for i in range(anillos):
+        phi = (math.pi / 2) * i / anillos    # 0 = borde, pi/2 = polo
+        r = radio * math.cos(phi)
+        z = radio * math.sin(phi)
+        fila = []
+        for k in range(lados):
+            angulo = 2 * math.pi * k / lados
+            fila.append(bm.verts.new((r * math.cos(angulo), r * math.sin(angulo), z)))
+        filas.append(fila)
+    polo = bm.verts.new((0.0, 0.0, radio))
+    for i in range(anillos - 1):
+        a, b = filas[i], filas[i + 1]
+        for k in range(lados):
+            j = (k + 1) % lados
+            bm.faces.new((a[k], a[j], b[j], b[k]))
+    arriba = filas[-1]
+    for k in range(lados):
+        j = (k + 1) % lados
+        bm.faces.new((arriba[k], arriba[j], polo))
+    bm.faces.new(list(reversed(filas[0])))   # la tapa de abajo
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    return bm
+
+
+def _rejilla_en(bm_respaldo, bm_lamas, ojo, giro, ancho, alto, z_centro):
+    """Una rejilla de ventilación YA COLOCADA en una pared, repartida en dos
+    mallas: el respaldo oscuro se apoya sobre la cara y las lamas sobresalen
+    por delante. `ojo` es el centro del hueco sobre la pared y `giro` la
+    normal de esa cara (rad), de modo que espesor va por la normal y anchura
+    por la tangente."""
+    nx, ny = math.cos(giro), math.sin(giro)
+    tx, ty = -ny, nx
+
+    def punto(despl_normal, despl_tan, z):
+        """Un punto salido de la pared: `despl_normal` hacia fuera y
+        `despl_tan` a izquierda/derecha por la cara."""
+        return (
+            ojo[0] + nx * despl_normal + tx * despl_tan,
+            ojo[1] + ny * despl_normal + ty * despl_tan,
+            z,
+        )
+
+    _caja_en(bm_respaldo, punto(GRUESO_RESPALDO / 2, 0.0, z_centro), giro,
+             GRUESO_RESPALDO, ancho, alto)
+    for i in range(NUM_LAMAS):
+        z = z_centro - alto / 2 + (i + 1) * alto / (NUM_LAMAS + 1)
+        _caja_en(bm_lamas, punto(GRUESO_RESPALDO + GRUESO_LAMA / 2, 0.0, z), giro,
+                 GRUESO_LAMA, ancho * 0.94, ALTO_LAMA)
+
+
+def _texto_malla(texto, size, extrusion):
+    """Crea un objeto de TEXTO y lo convierte en malla: el exportador de GLB
+    no saca curvas, solo mallas, y así las letras pueden llevar su material.
+    Queda centrada en el origen, para colocarla con `location` y `rotation`."""
+    curva = bpy.data.curves.new("texto", type="FONT")
+    curva.body = texto
+    curva.size = size
+    curva.extrude = extrusion
+    # Tesselado fino por defecto (12): con 3 las letras pesan un tercio y
+    # siguen viéndose — con 11 000 triángulos el GLB se iba a 800 kB.
+    curva.resolution_u = 3
+    curva.align_x = "CENTER"
+    curva.align_y = "CENTER"
+    curva.space_line = 1.1
+    obj = bpy.data.objects.new("texto", curva)
+    bpy.context.scene.collection.objects.link(obj)
+    for otro in bpy.context.selected_objects:
+        otro.select_set(False)
+    bpy.context.view_layer.objects.active = obj
+    obj.select_set(True)
+    bpy.ops.object.convert(target="MESH")
+    return bpy.context.view_layer.objects.active
+
+
 def _rampa_bm(ancho, largo, alto):
     """Rampa que sube de z=0 a z=`alto` a lo largo del eje Y
     (el borde alto queda en +Y)."""
@@ -399,9 +561,11 @@ def _terraza_y_rampa(mats, signo, nombre):
     _uv(rampa)
 
 
-def _muelle(x, y, z, lanzamiento, mats, nombre):
+def _muelle(x, y, z, lanzamiento, mats, nombre, bm_marcas):
     """Un muelle (trampolín): su cara alta apunta en `lanzamiento` (grados,
-    90 = al norte), que es la dirección en la que empuja a quien lo pisa."""
+    90 = al norte), que es la dirección en la que empuja a quien lo pisa.
+    Además deja su X amarilla en `bm_marcas`, la malla compartida de las
+    marcas, para que se vea desde la cámara (petición 2026-12-03)."""
     muelle = _objeto(
         f"muelle_{nombre}",
         _rampa_bm(ANCHO_MUELLE, LARGO_MUELLE, ALTO_MUELLE),
@@ -411,10 +575,27 @@ def _muelle(x, y, z, lanzamiento, mats, nombre):
     muelle.rotation_euler = (0, 0, math.radians(lanzamiento - 90))
     _uv(muelle)
 
+    # La X: dos barras cruzadas a ±45° de la dirección de lanzamiento,
+    # justo ENTRANDO por el borde bajo del trampolín. Las tres X van en la
+    # misma malla, así que suman UNA llamada de dibujo, no tres, y al no
+    # llevar colisión el robot las pisa sin más.
+    ux = math.cos(math.radians(lanzamiento))
+    uy = math.sin(math.radians(lanzamiento))
+    lejos = LARGO_MUELLE / 2 + LADO_MARCA / 2 + DISTANCIA_MARCA
+    cx, cy = x - ux * lejos, y - uy * lejos
+    cz = z + GRUESO_MARCA / 2
+    for sesgo in (+45, -45):
+        _caja_en(
+            bm_marcas, (cx, cy, cz), math.radians(lanzamiento + sesgo),
+            LADO_MARCA, ANCHO_BARRA_MARCA, GRUESO_MARCA,
+        )
 
-def _torre(mats):
+
+def _torre(mats, bm_marcas):
     """La torre con su ascensor: cuatro paredes, el ascensor pegado a la
-    cara este, el techo donde se baja y el muelle de la cúspide."""
+    cara OESTE (la que mira a la cámara), la puerta de servicio, dos
+    rejillas de ventilación, el techo donde se baja y el muelle de la
+    cúspide."""
     mitad = LADO_TORRE / 2
     interno = LADO_TORRE - 2 * GRUESO_PARED
     paredes = [
@@ -430,12 +611,14 @@ def _torre(mats):
 
     # El ascensor: sube desde la cubierta hasta ALTO_TORRE. Ese tope viaja
     # en la propiedad `altura`, así que al cambiar la cifra se recoloca.
+    # Vive en la cara OESTE: en la este quedaba oculto detrás del propio
+    # edificio desde la cámara de juego (revisión del 2026-12-03).
     ascensor = _objeto(
         "ascensor",
         _caja_bm(ANCHO_ASCENSOR, ANCHO_ASCENSOR, GRUESO_ASCENSOR),
         mats["metal"], colision=True, tipo="ascensor", altura=ALTO_TORRE,
     )
-    ascensor.location = (mitad + ANCHO_ASCENSOR / 2, Y_TORRE, 0)
+    ascensor.location = (-(mitad + ANCHO_ASCENSOR / 2), Y_TORRE, 0)
     _uv(ascensor)
 
     # El techo: donde se pisa el ascensor cuando llega arriba.
@@ -447,9 +630,42 @@ def _torre(mats):
     techo.location = (0, Y_TORRE, ALTO_TORRE)
     _uv(techo)
 
+    # ── Puerta y ventilación (petición del 2026-12-03) ──────────────
+    # Todo en la cara OESTE, delante del ascensor. La torre sigue maciza:
+    # la puerta es un marco apoyado en la pared y una hoja que sobresale
+    # un poco más que el marco, y se lee como puerta igualmente.
+    x_muro = -mitad                     # cara exterior de la pared oeste
+    alto_marco = ALTO_PUERTA + 2 * GRUESO_MARCO_PUERTA
+    ancho_marco = ANCHO_PUERTA + 2 * GRUESO_MARCO_PUERTA
+    bm_marco = bmesh.new()
+    _caja_en(
+        bm_marco, (x_muro - GRUESO_MARCO_PUERTA / 2, Y_TORRE, alto_marco / 2),
+        0.0, GRUESO_MARCO_PUERTA, ancho_marco, alto_marco,
+    )
+    _objeto("puerta_marco", bm_marco, mats["metal"])   # sin UV: no lleva textura
+    bm_hoja = bmesh.new()
+    _caja_en(
+        bm_hoja, (x_muro - GRUESO_MARCO_PUERTA, Y_TORRE, ALTO_PUERTA / 2),
+        0.0, GRUESO_MARCO_PUERTA * 1.5, ANCHO_PUERTA, ALTO_PUERTA,
+    )
+    _objeto("puerta_hoja", bm_hoja, mats["vidrio"])
+
+    # Dos rejillas: una sobre la puerta (cara oeste) y otra en la cara
+    # norte, la otra que asoma a la cubierta. Los respaldos van en una
+    # mallas y las lamas en otra: materiales distintos.
+    bm_respaldo = bmesh.new()
+    bm_lamas = bmesh.new()
+    z_rejilla = ALTO_PUERTA + 0.6 * ESCALA + ALTO_REJILLA / 2
+    _rejilla_en(bm_respaldo, bm_lamas, (x_muro, Y_TORRE), math.pi,
+                ANCHO_REJILLA, ALTO_REJILLA, z_rejilla)
+    _rejilla_en(bm_respaldo, bm_lamas, (0.0, Y_TORRE + mitad), math.pi / 2,
+                ANCHO_REJILLA, ALTO_REJILLA, 2.0 * ESCALA)
+    _objeto("torre_rejillas_marco", bm_respaldo, mats["vidrio"])
+    _objeto("torre_rejillas_lamas", bm_lamas, mats["metal"])
+
     # El muelle de la cúspide: su altura sale de ALTO_TORRE, así que al
     # cambiar la cifra del guion se recoloca solo (check de la sesión).
-    _muelle(0, Y_TORRE, ALTO_TORRE + GRUESO_TECHO, 90, mats, "torre")
+    _muelle(0, Y_TORRE, ALTO_TORRE + GRUESO_TECHO, 90, mats, "torre", bm_marcas)
 
 
 def _isla(mats):
@@ -636,10 +852,13 @@ def _cajas(mats):
     """Cajas repartidas por la cubierta; en tres sitios van apiladas.
     Cada caja es un objeto aparte: son las llamadas de dibujo que cuenta
     el panel de datos (se fundirán en la sesión 7)."""
-    # (x, y, cuántas apiladas)
+    # (x, y, cuántas apiladas). Tres casillas cambiaron el 2026-12-04:
+    # la pila de (-3,-14) salió del murete sur, la caja de (-4,-6) salió
+    # de la plataforma del ascensor (que se mudó a la cara oeste) y la de
+    # (-2,6) dejó paso al depósito, que avanzó para salir de la rampa.
     cajas = [
-        (4, -13, 2), (8, -11, 1), (4, -14, 1), (-4, -14, 2), (-8, -6, 1),
-        (4, 6, 2), (-4, 6, 1), (7, 7, 1), (-5, -7, 1), (2, 8, 1),
+        (4, -13, 2), (8, -11, 1), (4, -14, 1), (-3, -14, 2), (-8, -6, 1),
+        (4, 6, 2), (-2, 6, 1), (8, 6, 1), (-4, -6, 1), (2, 8, 1),
         (-2, 8, 1), (5, -6, 1), (-5, -6, 1), (11, 8, 1), (-11, 8, 1),
         (13, -4, 1), (-13, -4, 1), (6, 12, 1), (-6, 12, 1),
     ]
@@ -673,9 +892,15 @@ def _muretes(mat):
 
 
 def _decorado(mats):
-    """Lo que da vida a la azotea: ventiladores, tuberías y el depósito
-    de agua. Todo objeto aparte, para que el panel de datos cuente."""
-    for i, (x, y) in enumerate([(6, -10), (-6, -10), (6, 10), (-6, 10)]):
+    """Lo que da vida a la azotea: ventiladores, tuberías y el depósito de
+    agua —ahora con láminas acanaladas, escalera, tapa levantada y placa
+    (petición del 2026-12-03). Todo objeto aparte, para que el panel de
+    datos cuente."""
+    # El ventilador de la (-6, -10) se mudó a (-6, -4): en el sitio de
+    # antes se metía dentro del ascensor, que ahora vive en la cara oeste.
+    # Y el 2026-12-04 a (-6, -5): en el de (-6, -4) montaba la esquina
+    # de la terraza oeste.
+    for i, (x, y) in enumerate([(6, -10), (-6, -5), (6, 10), (-6, 10)]):
         ventilador = _objeto(f"ventilador_{i}", _caja_bm(1.0 * ESCALA, 1.0 * ESCALA, 0.8 * ESCALA), mats["metal"], colision=True)
         ventilador.location = (x * ESCALA, y * ESCALA, 0)
         _uv(ventilador)
@@ -685,12 +910,118 @@ def _decorado(mats):
         tubo.location = (x * ESCALA, y * ESCALA, 0)
         _uv(tubo)
 
-    base = _objeto("deposito_base", _caja_bm(3.4 * ESCALA, 3.4 * ESCALA, 0.4 * ESCALA), mats["acero"], colision=True)
-    base.location = (-7 * ESCALA, 7 * ESCALA, 0)
+    # ── El depósito de agua ─────────────────────────────────────────
+    # El zócalo, el cuerpo acanalado y el agua salen todos de las mismas
+    # constantes, así que mover X_DEPOSITO mueve la pieza entera.
+    base = _objeto(
+        "deposito_base",
+        _caja_bm(LADO_BASE_DEPOSITO, LADO_BASE_DEPOSITO, GRUESO_BASE_DEPOSITO),
+        mats["acero"], colision=True,
+    )
+    base.location = (X_DEPOSITO, Y_DEPOSITO, 0)
     _uv(base)
-    deposito = _objeto("deposito", _cilindro_bm(1.5 * ESCALA, 2.5 * ESCALA, lados=24), mats["metal"], colision=True)
-    deposito.location = (-7 * ESCALA, 7 * ESCALA, 0.4 * ESCALA)
-    _uv(deposito)
+
+    cuerpo = _objeto(
+        "deposito_cuerpo",
+        _acanalado_bm(RADIO_DEPOSITO, ALTO_DEPOSITO, NUM_LAMINAS, HENDIDURA_CHAPA),
+        mats["chapa"], colision=True,
+    )
+    cuerpo.location = (X_DEPOSITO, Y_DEPOSITO, GRUESO_BASE_DEPOSITO)
+    _uv(cuerpo)
+
+    # El agua, a ras del borde y debajo de la tapa (la inundación aún no
+    # juega, check de la sesión 2). Sin UV ni colisión.
+    z_cima = GRUESO_BASE_DEPOSITO + ALTO_DEPOSITO
+    agua = _objeto("deposito_agua", _cilindro_bm(RADIO_AGUA, 0.08 * ESCALA, lados=NUM_LAMINAS), mats["agua"])
+    agua.location = (X_DEPOSITO, Y_DEPOSITO, z_cima)
+
+    # La tapa: una SEMIESFERA cerrada que remata el tanque (petición del
+    # 2026-12-04; antes era un disco plano levantado 25° sobre una bisagra).
+    # El borde apoya en el borde del cuerpo y no se mueve: cambiar
+    # ANILLOS_TAPA o LADOS_TAPA no descoloca nada más.
+    tapa = _objeto(
+        "deposito_tapa",
+        _semiesfera_bm(RADIO_TAPA, LADOS_TAPA, ANILLOS_TAPA),
+        mats["chapa"],
+    )
+    tapa.location = (X_DEPOSITO, Y_DEPOSITO, z_cima)
+
+    # La escalera soldada a un lateral: dos montantes y NUM_PELDANOS
+    # peldaños, todo en UNA malla (sueltas serían siete llamadas).
+    # Sin UV: ninguno de estos materiales nuevos lleva textura.
+    ang_escalera = math.radians(CARA_ESCALERA)
+    nx, ny = math.cos(ang_escalera), math.sin(ang_escalera)
+    riel = RADIO_DEPOSITO + SECCION_ESCALERA / 2
+    x_riel = X_DEPOSITO + nx * riel
+    y_riel = Y_DEPOSITO + ny * riel
+    bm_esc = bmesh.new()
+    for lado_riel in (-1, +1):
+        _caja_en(
+            bm_esc,
+            (x_riel - ny * lado_riel * ANCHO_ESCALERA / 2,
+             y_riel + nx * lado_riel * ANCHO_ESCALERA / 2,
+             GRUESO_BASE_DEPOSITO + ALTO_DEPOSITO / 2),
+            ang_escalera, SECCION_ESCALERA, SECCION_ESCALERA, ALTO_DEPOSITO,
+        )
+    for i in range(NUM_PELDANOS):
+        z_peldano = GRUESO_BASE_DEPOSITO + (i + 1) * ALTO_DEPOSITO / (NUM_PELDANOS + 1)
+        _caja_en(
+            bm_esc, (x_riel, y_riel, z_peldano), ang_escalera,
+            SECCION_ESCALERA, ANCHO_ESCALERA, SECCION_ESCALERA,
+        )
+    _objeto("escalera_deposito", bm_esc, mats["acero"])
+
+    # La placa: una banda CURVA que abraza al tanque (petición 2026-12-04:
+    # la plana de 6 m dejaba los bordes flotando en el aire). Se construye
+    # como un anillo de SEGMENTOS_PLACA trozos rectos; la cara interior se
+    # hunde media hendidura dentro del acanalado, para que en ningún punto
+    # quede un aire entre placa y cuerpo.
+    ang_placa = math.radians(CARA_PLACA)
+    r_in = RADIO_DEPOSITO - HENDIDURA_CHAPA / 2
+    r_out = r_in + GRUESO_PLACA
+    r_placa = (r_in + r_out) / 2
+    semiangulo = (ANCHO_PLACA / 2) / r_placa   # media vuelta que ocupa la banda
+    z_placa = GRUESO_BASE_DEPOSITO + ALTO_DEPOSITO / 2 + 0.1 * ESCALA
+    z_abajo, z_arriba = z_placa - ALTO_PLACA / 2, z_placa + ALTO_PLACA / 2
+    bm_placa = bmesh.new()
+    filas = []
+    for i in range(SEGMENTOS_PLACA + 1):
+        a = ang_placa - semiangulo + 2 * semiangulo * i / SEGMENTOS_PLACA
+        ca, sa = math.cos(a), math.sin(a)
+        filas.append([
+            bm_placa.verts.new((X_DEPOSITO + r_in * ca, Y_DEPOSITO + r_in * sa, z_abajo)),
+            bm_placa.verts.new((X_DEPOSITO + r_out * ca, Y_DEPOSITO + r_out * sa, z_abajo)),
+            bm_placa.verts.new((X_DEPOSITO + r_out * ca, Y_DEPOSITO + r_out * sa, z_arriba)),
+            bm_placa.verts.new((X_DEPOSITO + r_in * ca, Y_DEPOSITO + r_in * sa, z_arriba)),
+        ])
+    for i in range(SEGMENTOS_PLACA):
+        a, b = filas[i], filas[i + 1]
+        for k in range(4):
+            j = (k + 1) % 4
+            bm_placa.faces.new((a[k], a[j], b[j], b[k]))
+    bm_placa.faces.new(filas[0])                    # cierre de un extremo
+    bm_placa.faces.new(list(reversed(filas[-1])))   # cierre del otro
+    bmesh.ops.recalc_face_normals(bm_placa, faces=bm_placa.faces)
+    _objeto("deposito_placa", bm_placa, mats["placa"])
+
+    # Las letras: el texto sale plano de _texto_malla y aquí se DEFORMA
+    # sobre el mismo cilindro que la placa (ni planas ni en el aire, petición
+    # 2026-12-04). Cada vértice pasa de (x = ancho, y = alto, z = fondo) a un
+    # ángulo alrededor del tanque; el objeto se queda en el origen y sin
+    # giro, porque las coordenadas nuevas ya salen en el mundo.
+    letras = _texto_malla(TEXTO_DEPOSITO, ALTO_LINEA, 0.02 * ESCALA)
+    letras.name = "deposito_letras"
+    r_letras = r_out   # la cara de atrás del texto apoya en la cara de la placa
+    fondo = min(v.co.z for v in letras.data.vertices)
+    for v in letras.data.vertices:
+        angulo = ang_placa + v.co.x / r_letras   # la x es longitud de arco
+        radio = r_letras + (v.co.z - fondo)
+        v.co = (
+            X_DEPOSITO + math.cos(angulo) * radio,
+            Y_DEPOSITO + math.sin(angulo) * radio,
+            z_placa + v.co.y,
+        )
+    letras.data.materials.append(mats["texto"])
 
 
 def _antena(mats):
@@ -800,29 +1131,36 @@ def _materiales():
         "agua": material("agua", COLOR_AGUA, rugosidad=0.15, alpha=0.8),
         "antena_blanco": material("antena_blanco", COLOR_ANTENA_BLANCO, rugosidad=0.6),
         "antena_rojo": material("antena_rojo", COLOR_ANTENA_ROJO, rugosidad=0.6),
+        "marca": material("marca", COLOR_MARCA, rugosidad=0.85),
+        "chapa": material("chapa", COLOR_CHAPA, rugosidad=0.4, metalico=0.85),
+        "placa": material("placa", COLOR_PLACA, rugosidad=0.7),
+        "texto": material("texto", COLOR_TEXTO, rugosidad=0.6),
     }
 
 
 def _construir():
     """Monta el escenario entero en el orden en que se ve."""
     mats = _materiales()
+    # Las X de los muelles, las tres en la MISMA malla: una sola llamada.
+    bm_marcas = bmesh.new()
     _cubierta(mats["suelo"])
     _tarima(mats["losa"])
     _terraza_y_rampa(mats, +1, "este")
     _terraza_y_rampa(mats, -1, "oeste")
-    _torre(mats)
+    _torre(mats, bm_marcas)
     y_puente = _isla(mats)
     _edificio(mats)
     _pilares(mats["acero"])
     _cajas(mats)
     _muretes(mats["losa"])
-    _muelle(8.9 * ESCALA, 8.9 * ESCALA, 0, 45, mats, "noreste")
-    _muelle(-8.9 * ESCALA, -8.9 * ESCALA, 0, 225, mats, "suroeste")
+    _muelle(8.9 * ESCALA, 8.9 * ESCALA, 0, 45, mats, "noreste", bm_marcas)
+    _muelle(-8.9 * ESCALA, -8.9 * ESCALA, 0, 225, mats, "suroeste", bm_marcas)
     _decorado(mats)
     _antena(mats)
     _obstaculos(mats, y_puente)
     _agua(mats["agua"])
     _puntos()
+    marcas = _objeto("marcas_muelle", bm_marcas, mats["marca"])
 
 
 def _vaciar_escena():

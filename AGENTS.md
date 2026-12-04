@@ -135,7 +135,8 @@ Prohibido modificar sin que el usuario lo pida expresamente:
    detecta antes de subir nada.
 6. **Sesión 2 hecha el 2026-11-30** (commit `098f1b7`, tag `sesion-02`):
    `herramientas/blender/azotea.py` construye el escenario y exporta
-   `public/modelos/azotea.glb` (**83 mallas, 5 262 triángulos, 342 kB**:
+   `public/modelos/azotea.glb` (**93 mallas, 9 074 triángulos, 534 044
+   bytes** a 2026-12-04:
    la ampliación del 2026-12-02, a petición del usuario —`ESCALA = 1.5` en
    todas las medidas, las **2 plantas del edificio** con muros, forjados y
    48 ventanas, y el **plano de agua** de la inundación en `NIVEL_AGUA`— y
@@ -160,6 +161,16 @@ Prohibido modificar sin que el usuario lo pida expresamente:
    mirada para que se vean isla y puente, y se subió `lejos` de 200 a 300:
    con 200 la cara de enfrente de la cúpula (radio 150 + 54 m de cámara) se
    recortaba y salía **un agujero negro en el cielo**.
+   Verificado el 2026-12-04: **lote 3** (petición del 2026-12-03) —puerta de
+   servicio y rejillas en la cara oeste con el ascensor, X amarillas
+   delante de los muelles y depósito acanalado con escalera, tapa levantada
+   y placa— más el **repaso de cruces** pedido con «arreglalo todo» (5
+   piezas mudadas en el guion: 2 cajas, 1 ventilador, la caja que estorbaba
+   al depósito y `X_DEPOSITO` −7 → −4,8). `npm run build` en verde, captura
+   sin errores con **188 llamadas y 26 020 triángulos** (presupuesto 200 /
+   300 000) y `limpio.py` sin ningún cruce real (solo quedan 20 flags de
+   diseño: rejillas empotradas en el muro, hoja en el marco, letras en la
+   placa, bandas de la antena y la puerta sobre la plataforma del ascensor).
 7. **Todavía NO existen**: `npm run pruebas` (llega en la sesión 4, con las
    reglas) ni `public/modelos/robot.glb` (llega en la sesión 3).
 8. **Git**: `init` y primer commit el 2026-11-29; tag local `sesion-02` puesto
