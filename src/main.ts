@@ -1,9 +1,15 @@
 // Punto de entrada del juego: monta la escena, carga la azotea (sesión 2),
 // define la lógica y el dibujo, y arranca el bucle (sesión 1).
 import "./estilos/pagina.css";
+import * as THREE from "three";
+import { config } from "./config";
+import { crearControl } from "./jugador/control";
+import { cargarPlantilla, crearPersonaje } from "./jugador/personaje";
 import { cargarAzotea } from "./mundo/azotea";
+import { crearCamara } from "./mundo/camara";
 import { crearCielo } from "./mundo/cielo";
 import { crearEscena } from "./mundo/escena";
+import { crearEntrada } from "./nucleo/entrada";
 import { iniciarBucle } from "./nucleo/bucle";
 
 // El lienzo vive en index.html: <div id="app"></div>
@@ -26,14 +32,45 @@ crearCielo(mundo.escena, mundo.renderizador);
 const azotea = await cargarAzotea();
 mundo.escena.add(azotea.raiz);
 
-// LÓGICA: por ahora la azotea está quieta; aquí avanzará el juego (sesión 3).
-const logica = (_paso: number): void => {
-  // sin nada que pensar todavía
+// El robot (sesión 3, paso 2): la plantilla se carga UNA vez y de ahí
+// saldrán todos los robots; de momento, uno solo de vista previa, teñido
+// con el color de `config` y parado en el clip Idle.
+await cargarPlantilla();
+const robot = crearPersonaje(config.personajeColor);
+robot.raiz.position.set(...config.personajePosicion);
+mundo.escena.add(robot.raiz);
+robot.reproducir("Idle");
+
+// La entrada (sesión 3, paso 3): teclado, ratón y mando acaban en la misma
+// `Entrada`; el resto del juego no sabe qué dispositivo hay.
+const entrada = crearEntrada(mundo.renderizador.domElement);
+
+// La cámara en tercera persona (paso 5): colocada detrás del punto de
+// aparición y siguiendo al robot con retardo. Su rumbo es el que hace que
+// W sea «hacia donde miras».
+const camaraJuego = crearCamara(
+  mundo.camara,
+  new THREE.Vector3(...config.personajePosicion),
+);
+
+// El control (paso 4): mueve y gira el robot y decide el ESTADO, del que
+// sale el clip que suena (Decisión 007). El robot arranca mirando igual
+// que la cámara: se ve su espalda, como en todo juego de tercera persona.
+robot.raiz.rotation.y = camaraJuego.yaw;
+const control = crearControl(robot.raiz);
+
+// LÓGICA: un paso de 1/60 s en orden claro — se lee lo que pide el jugador,
+// gira la cámara, se mueve el robot, suena su clip y avanza la animación.
+const logica = (paso: number): void => {
+  const peticion = entrada.paso();
+  camaraJuego.actualizar(robot.raiz.position, peticion, paso);
+  control.paso(peticion, camaraJuego.yaw);
+  robot.reproducir(control.clip);
+  robot.avanzar(paso);
 };
 
-// DIBUJO: pinta el estado que dejó la lógica + la cámara del ratón.
+// DIBUJO: pinta el estado que dejó la lógica (la cámara ya se colocó en ella).
 const dibujo = (): void => {
-  mundo.controles.update();
   mundo.renderizador.render(mundo.escena, mundo.camara);
   publicarDatos();
 };

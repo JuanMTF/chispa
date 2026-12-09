@@ -171,8 +171,31 @@ Prohibido modificar sin que el usuario lo pida expresamente:
    300 000) y `limpio.py` sin ningún cruce real (solo quedan 20 flags de
    diseño: rejillas empotradas en el muro, hoja en el marco, letras en la
    placa, bandas de la antena y la puerta sobre la plataforma del ascensor).
-7. **Todavía NO existen**: `npm run pruebas` (llega en la sesión 4, con las
-   reglas) ni `public/modelos/robot.glb` (llega en la sesión 3).
+7. **Sesión 3 hecha el 2026-12-06** (falta el tag `sesion-03`, que pone el
+   responsable): robot propio (`public/modelos/robot.glb` por
+   `herramientas/blender/robot.py`, esqueleto de 11 huesos y 5 clips,
+   ADR-0006), `src/jugador/personaje.ts` (clon con `SkeletonUtils`, color
+   por jugador y fundido de clips), `src/nucleo/entrada.ts` (teclado, ratón
+   y mando → la misma `Entrada`; salto y embestida por pulsación),
+   `src/jugador/control.ts` (aceleración, inercia, salto y gravedad sobre
+   el suelo imaginario `sueloY`, giro hacia donde va y **estado → clip**,
+   ADR-0007) y `src/mundo/camara.ts` (tercera persona con retardo; el WASD
+   es relativo a su rumbo). OrbitControls y `camaraPosicion`/`camaraMirada`
+   ya no existen: los sustituye la cámara de juego. Verificado el
+   2026-12-06: `npx tsc --noEmit` y `npm run build` en verde, `npm run
+   captura` sin errores (185 llamadas, 35 152 triángulos) y pruebas con
+   Chromium sin ventana (mover, frenar, saltar, girar con Q, embestir).
+   **2.ª tanda del robot hecha el 2026-12-06** (todas en `robot.py`, sin
+   tocar el juego): manos con **4 dedos y pulgar**, boca de **dos labios**
+   (`_puntos_boca`), **logo Windows** azul en el pecho (4.º material),
+   **verde ecológico `#3ddc84`** en acentos (`COLOR_ACENTO`) y tronco por
+   **revolución** (`_revolucion_bm`, sin aspecto de bidón); se quitó
+   `_caja_bm`. Regenerado el GLB: 4 primitivas, 2 994 vértices, 5 800
+   triángulos, 11 grupos, 5 clips, 257 kB → en el juego **187 llamadas y
+   38 072 triángulos** (200 / 300 000). Verificado con renders de Cycles
+   (guion temporal del agente) y captura. **Pendiente:** solo el tag
+   `sesion-03`, que pone el responsable. **Todavía NO existe** `npm run
+   pruebas` (llega en la sesión 4, con las reglas).
 8. **Git**: `init` y primer commit el 2026-11-29; tag local `sesion-02` puesto
    el 2026-11-30 (**no existe `sesion-01`**, y el remoto aún no tiene ningún
    tag ni el commit de la sesión 2: no se ha hecho push). Los tags

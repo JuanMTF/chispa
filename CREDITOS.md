@@ -9,6 +9,7 @@ Registro de qué es de quién en Chispa. Si añades algo externo, apúntalo aqu�
 | El escenario de la azotea (geometría, materiales, marcas) | Generado por guion con Blender 4.5 LTS, sin modelar a mano (ADR-0004) | `herramientas/blender/azotea.py` → `public/modelos/azotea.glb` |
 | Las texturas de losas (color, normales, rugosidad) | Pintadas en un `<canvas>` durante el arranque; no se descarga ningún PNG | `src/mundo/texturas.ts` |
 | El cielo con degradado, la niebla y las nubes | Degradado en canvas; las 48 nubes son instancias de la misma malla | `src/mundo/cielo.ts` |
+| El robot Luciérnaga (malla, esqueleto y 5 clips de animación) | Generado por guion con Blender 4.5 LTS, sin modelar a mano (ADR-0006) | `herramientas/blender/robot.py` → `public/modelos/robot.glb` |
 | Resto del código (motor, reglas, interfaz…) | Escrito para el curso | `src/` |
 
 ## Herramientas y librerías (de terceros)

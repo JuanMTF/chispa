@@ -39,17 +39,9 @@ export const config = {
   /** Compensa el sesgo en caras de canto: sin él, la torre sale rayada.
    *  (Número en metros: con el escenario ×1.5 sube un poco.) */
   normalBias: 0.03,
-  /** Vista inicial de tres cuartos sobre la azotea: [x, y, z] en metros.
-   *  La Y baja a petición (2026-12-03): a 21 la vista era tan cenital que se
-   *  perdían las plantas de abajo y la antena. La mirada pasa al noroeste
-   *  porque la isla y el puente (lo nuevo del escenario) están AL NORTE y
-   *  desde el sureste los tapaba la torre. */
-  camaraPosicion: [-44, 14, -30] as const,
-  /** A qué punto mira la cámara al arrancar (el centro de mirada de los
-   *  OrbitControls): 1 m de altura y girado al noroeste por lo mismo que la
-   *  posición —la isla y el puente están al norte y desde el sureste los
-   *  tapaba la torre—. */
-  camaraMirada: [0, 1, -12] as const,
+  // (La vista de tres cuartos de la sesión 2 —`camaraPosicion` y
+  //  `camaraMirada`— la sustituye la cámara en tercera persona de la sesión 3:
+  //  ver «Cámara en tercera persona» más abajo.)
   /** Peso del mapa de entorno (el cielo reflejado): sube → el metal brilla más,
    *  pero demasiado aplana las caras (todo lo tiñe de azul del cielo). */
   entorno: 0.45,
@@ -78,4 +70,70 @@ export const config = {
   personajePosicion: [-12, 0, -17] as const,
   /** Color de la vista previa en el material `Main` (cada robot tendrá el suyo). */
   personajeColor: "#f2f2f2",
+  /** Segundos de fundido al pasar de una animación a otra (la «Mezcla»
+   *  del check: ni un corte seco, medio segundo de cruce). */
+  personajeFundido: 0.5,
+
+  // ── Entrada (sesión 3, paso 3) ──────────────────────────────────
+  /** Zona muerta del stick del mando: por debajo de este empuje se cuenta
+   *  que está quieto (los sticks se solapan un poco solos). */
+  entradaZonaMuerta: 0.15,
+
+  // ── Control del robot (sesión 3, paso 4) ────────────────────────
+  /** Velocidad al andar, en m/s: el paso normal (teclado sin F, stick a medias). */
+  controlVelocidadAndar: 1.8,
+  /** Velocidad al correr, en m/s (mantener F, o stick del mando a tope). */
+  controlVelocidadCorrer: 5.5,
+  /** A partir de qué empuje (0..1) del STICK del mando se pasa de andar a
+   *  correr. El teclado no usa este umbral: anda siempre y corre manteniendo
+   *  la tecla F (se decide en `entrada.ts`). */
+  controlUmbralCorrer: 0.75,
+  /** Aceleración máxima, en m/s²: cuánto puede ganar de velocidad por
+   *  segundo. Es la «inercia»: la velocidad no salta, sube de golpe. */
+  controlAceleracion: 35,
+  /** Freno al soltar, en m/s²: tiene que frenar «en un instante, no en
+   *  seco» (de 5,5 a 0 en 0,1 s). */
+  controlFreno: 55,
+  /** Giro máximo hacia donde va el robot, en rad/s. */
+  controlGiro: 12,
+  /** Impulso del salto, en m/s hacia arriba. */
+  controlSalto: 7.5,
+  /** Gravedad, en m/s² (negativa: tira hacia abajo). */
+  controlGravedad: -22,
+  /** El suelo imaginario en el que se apoya el robot, en metros: las
+   *  físicas reales (paredes, rampas, caídas) llegan en la sesión 4. */
+  sueloY: 0,
+  /** Cuánto dura la embestida, en segundos: la misma duración que el clip
+   *  Punch (24 fotogramas a 30 fps), para que no se corte a mitad. */
+  embestidaDuracion: 0.8,
+
+  // ── Cámara en tercera persona (sesión 3, paso 5) ────────────────
+  /** Distancia al jugador, en metros. */
+  camaraDistancia: 6.5,
+  /** A qué altura sobre los pies mira (más o menos la cabeza). */
+  camaraMiradaAlto: 1.5,
+  /** Retardo del seguimiento, en 1/s: mayor = más pegada al jugador;
+   *  0 = no lo sigue. El avance es un porcentaje del hueco que queda
+   *  (exponencial), así el retardo es igual a 60 que a 144 fps. */
+  camaraRetardo: 10,
+  /** Radianes que gira por píxel que mueves el ratón. */
+  camaraSensibilidadRaton: 0.0022,
+  /** Radianes por segundo que gira con Q/E o con el stick derecho. */
+  camaraGiro: 2.4,
+  /** Zoom de la rueda del ratón, en metros por muesca: acerca o aleja sin
+   *  cambiar el rumbo (hacia arriba = acercar). */
+  camaraZoomPaso: 0.8,
+  /** Qué tan cerca y qué tan lejos deja acercar la rueda, en metros. */
+  camaraZoomMin: 2.5,
+  camaraZoomMax: 12,
+  /** Rumbo inicial, en radianes: 0 = mira al norte (-Z). El valor apunta
+   *  desde el punto de aparición hacia el centro de la azotea, para abrir
+   *  con la isla y la torre de fondo. */
+  camaraYawInicial: -2.53,
+  /** Inclinación inicial, en radianes: positiva = desde arriba. */
+  camaraPitchInicial: 0.35,
+  /** Límites de inclinación, en radianes: sin ellos, un empujón del ratón
+   *  mandaría la cámara bajo el suelo. */
+  camaraPitchMin: -0.1,
+  camaraPitchMax: 1.15,
 } as const;

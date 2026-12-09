@@ -80,10 +80,10 @@ Concepto: cientos de copias en una llamada — si son copias de la misma malla, 
 
 Los cuatro tipos de luz:
 
-- [ ] **Luz ambiente** — ilumina todo por igual: sin sombras, sin volumen
-- [ ] **Luz direccional** — rayos paralelos, como el sol; da sombras a toda la escena
-- [ ] **Luz puntual** — una bombilla: ilumina alrededor y se apaga con la distancia
-- [ ] **Foco** — un cono de luz, como una linterna o un escenario
+- [x] **Luz ambiente** — ilumina todo por igual: sin sombras, sin volumen ✅ 2026-12-05 en el juego (relleno: `AmbientLight` en `escena.ts`)
+- [x] **Luz direccional** — rayos paralelos, como el sol; da sombras a toda la escena ✅ 2026-12-05 en el juego (`DirectionalLight` con sombras en `escena.ts`)
+- [x] **Luz puntual** — una bombilla: ilumina alrededor y se apaga con la distancia — **nA**: no aplica (la sesión solo pide sol + relleno); repaso en la demo de la web del curso
+- [x] **Foco** — un cono de luz, como una linterna o un escenario — **nA**: no aplica (la sesión solo pide sol + relleno); repaso en la demo de la web del curso
 
 ---
 
@@ -139,12 +139,12 @@ Cada una queda apuntada en el registro de decisiones del juego, con su porqué.
 
 Cada uno lleva a su escena del Laboratorio 3D (enlazados en la web del curso):
 
-- [ ] 🧊 Una malla son triángulos
-- [ ] 🧊 Más triángulos, más coste
-- [ ] 🧊 Materiales: cómo responde a la luz
-- [ ] 🧊 Texturas: imágenes sobre la malla
-- [ ] 🧊 Cuatro tipos de luz
-- [ ] 🧊 Muchos objetos, una sola llamada
+- [x] 🧊 Una malla son triángulos — **nA** · repaso en la web del curso (el panel de datos cuenta los triángulos)
+- [x] 🧊 Más triángulos, más coste — **nA** · repaso en la web del curso (presupuesto en «Para comprobarlo»)
+- [x] 🧊 Materiales: cómo responde a la luz — **nA** · repaso en la web del curso (en el juego: `MeshStandardMaterial`)
+- [x] 🧊 Texturas: imágenes sobre la malla — **nA** · repaso en la web del curso (en el juego: `src/mundo/texturas.ts`)
+- [x] 🧊 Cuatro tipos de luz — **nA** · repaso en la web del curso (en el juego: 2 de 4, los que pide la sesión)
+- [x] 🧊 Muchos objetos, una sola llamada — **nA** · repaso en la web del curso (en el juego: 48 nubes con `InstancedMesh`)
 
 ---
 

@@ -625,7 +625,289 @@ quién estorbaba antes**, porque el cruce viejo se puede pagar con uno nuevo;
 y la documentación desfasada se detecta con un `grep` de las cifras viejas
 por todo el repo, no a ojo.
 
+### 2026-12-05 Sesión 3 · El robot propio: guion de Blender y personaje
 
+**Herramienta:** OpenCode · MiMo-V2.6-Flash Free
+
+**Prompt del plan (agente Build):**
+Los dos primeros prompts de la sesión 3 (tal como quedan en
+`docs/check/sesion-03.md` § «Prompts de la sesión»):
+1. «Carga robot.glb y dime qué materiales y qué animaciones trae antes de
+   escribir nada.» — aquí sustituido: el GLB aún no existía, así que primero
+   se creó.
+2. «Haz una clase Personaje que clone el modelo con su esqueleto, permita
+   cambiar el color del material Main y pase de una animación a otra con un
+   fundido.»
+Además, un cuestionario mío ANTES de programar (6 preguntas con opciones)
+sobre el modelo: eligió **diseñar nosotros el robot** («se diseña como me
+gusta al menos el principal»), estilo **blanco Funko con ojos amarillos en
+modo relax y guerrero rojo en combate**, color **por jugador con elección en
+el multijugador**, **todos los clips**, y «solo el robot primero».
+
+**Qué corregí del plan:**
+- La guía usa RobotExpressive (CC0, 14 animaciones): lo descartamos y queda
+  justificado en **ADR-0006** (aprendizaje + estilo propio; plan B: si las
+  animaciones no dan la talla, RobotExpressive es un archivo de 5 minutos y
+  `personaje.ts` no cambiaría).
+- Antes de escribir los clips, verifiqué con un guion de prueba desechable
+  **cómo rotan los huesos en Blender 4.5** (ejes de un hueso hacia abajo y
+  otro hacia arriba): sin eso, los ciclos de andar y correr salían al revés.
+- Leí el exportador de glTF de Blender (`io_scene_gltf2`) para confirmar que
+  con `export_animation_mode="ACTIONS"` salen **todas** las acciones con
+  nombre, incluso las que ya no están asignadas a la armadura.
+- Peso rígido por pieza en vez de «peso por calor»: las piezas del robot se
+  tocan entre sí y ese peso puede fallar.
+- El aviso `Armature must be the parent of skinned mesh` del exportador es
+  inofensivo aquí: el GLB se verificó leyendo su JSON (skin con 11
+  articulaciones y los 5 clips con sus nombres y 33 canales cada uno).
+- `SkeletonUtils.clone` tipa `Object3D`: cast a `Group` con comentario.
+- Cámara de prueba acercada en `config.ts` para mirar la cara del robot, con
+  las dos posiciones devueltas después.
+
+**Diffs que rechacé o deshice (/undo) y por qué:**
+Las dos posiciones de cámara de prueba en `config.ts` (para fotografiar al
+robot de cerca): se devolvieron a `[-44, 14, -30]` / `[0, 1, -12]` tras las
+capturas; el diff final no lleva pruebas.
+
+**Funcionaba a la primera:** sí — `blender --background --python
+herramientas/blender/robot.py` exportó a la primera (1 812 vértices,
+3 520 triángulos, 11 grupos de hueso, 5 clips, 161 kB); `npx tsc --noEmit`
+y `npm run build` en verde; y la captura salió con el robot de frente
+—cara negra, ojos amarillos, pose Idle, sin T-pose y con los pies en el
+suelo— sin un solo error de JS.
+
+**Qué aprendí:** los ejes de rotación de un hueso se **verifican con un
+guion de prueba** antes de escribir animaciones (un signo mal y el andar
+sale patas arriba); un GLB se comprueba leyendo su JSON (nodos, skin,
+animaciones), no solo mirando la captura; y para juzgar un modelo pequeño,
+acerca la cámara en `config.ts`, captura y **devuélvela**.
+
+### 2026-12-05 Sesión 3 · Repaso del robot: dedos, codos y sonrisa
+
+**Herramienta:** OpenCode · MiMo-V2.6-Flash Free
+
+**Prompt del plan (agente Build):**
+«hay qu mejorar el robot , le altan dedos los pies son muy cuadrados ,
+no tine codos y le falta una boca con una gran sonrisa ( para que se
+confien los rivales) vamos que tu puedes»
+
+**Qué corregí del plan:**
+- Pies: eran una caja (`_caja_bm`) → helper nuevo `_contorno_estadio` +
+  `_prisma_bm`: talón redondo y **tres dedos** con hueco entre ellos (el
+  hueco se ve solo, sin materiales ni llamadas extra).
+- Codos: sí existía la bola, pero con radio 0,075 = el mismo que el brazo
+  → quedaba embebida y el brazo era un tubo. Ahora **0,09** (más ancha
+  que los dos cilindros) y los antebrazos a **14°** en Idle/Walking
+  (`_CODO_REPOSO`, fusionado con `**` para no repetir claves).
+- Boca: helper nuevo `_tubo_bm` — un tubo que recorre una parábola
+  **sobre la superficie de la cara** (si no, en las esquinas flota): la
+  gran sonrisa amarilla, con el material emisivo de los ojos → siguen
+  siendo 3 materiales y 3 llamadas de dibujo.
+
+**Diffs que rechacé o deshice (/undo) y por qué:**
+Tres posiciones de cámara de prueba en `config.ts` (cara, pies y lateral
+del brazo): se devolvieron a `[-44, 14, -30]` / `[0, 1, -12]` tras las
+capturas; el diff final no lleva pruebas.
+
+**Funcionaba a la primera:** sí — el guion exportó sin errores a la
+primera (2 236 vértices, 4 340 triángulos, 196 kB), `npm run build` en
+verde y las tres capturas de cerca confirmaron sonrisa, dedos y codos.
+
+**Qué aprendí:** cuando «no se ve» una pieza, el primer sospechoso es que
+**sus medidas coinciden con las de al lado** (la bola del codo medía lo
+mismo que el brazo); y un modelo se arregla entero desde el guion de
+Blender —medidas, esqueleto y clips— reexportando, sin abrir el programa
+ni tocar una línea de TypeScript.
+
+### 2026-12-06 Sesión 3 · Entrada, movimiento y cámara en tercera persona
+
+**Herramienta:** OpenCode · MiMo-V2.6-Flash Free
+
+**Prompt del plan (agente Build):**
+Los dos prompts de la guía (tal cual están en `docs/check/sesion-03.md`):
+«La entrada tiene que servir para teclado, ratón y mando, y devolver lo
+mismo. Saltar y embestir son pulsaciones: solo valen en el paso en que se
+pulsan.» y «Cámara en tercera persona con giro e inclinación; que WASD sea
+relativo a la cámara. Todos los números, a src/config.ts.» Para el paso 4
+se trabajó sobre lo que pide el check: aceleración, inercia, salto y
+gravedad sobre un suelo imaginario.
+
+**Qué corregí del plan:**
+- El plan traía los OrbitControls de la sesión 2: se quitan (la cámara de
+  tercera persona los sustituye) y con ellos `camaraPosicion` y
+  `camaraMirada` de `config.ts`, que ya no los usaba nadie.
+- Orden dentro de `logica`: entrada → cámara → control → clip → animación.
+  La cámara gira PRIMERO porque el WASD se rige por su rumbo.
+- El suelo imaginario no es «donde sale el robot»: es su propio número
+  (`sueloY`), para que si alguien sube el punto de aparición el robot caiga
+  hasta el suelo en vez de quedar flotando.
+- `config.ts` es `as const`: en `camara.ts`, `yaw` y `pitch` necesitan
+  `number` explícito o su tipo queda en el literal de partida y no acepta
+  girar (error TS2322, el único del tanda).
+
+**Diffs que rechacé o deshice (/undo) y por qué:**
+Ninguno.
+
+**Funcionaba a la primera:** sí, con una corrección de tipos (el TS2322
+de arriba). `npx tsc --noEmit` y `npm run build` en verde; la primera
+captura ya salió con la cámara detrás del robot (185 llamadas, 35 152
+triángulos).
+
+**Qué aprendí:** para probar controles sin pantalla no basta una foto:
+hice un guion temporal de puppeteer que mantiene W, salta, frena y gira con
+Q guardando fotos, y otro que compara dos PNG por diferencia media de
+píxeles. Así se ve de verdad que el salto dura lo que dura y que antes y
+después la escena vuelve al mismo sitio (0,04 / 255); a ojo, comparando
+fotos de ejecuciones distintas, me lié pensando que la cámara había
+cambiado de sitio.
+
+### 2026-12-05 (ejecutado el 2026-12-06) Sesión 3 · 2.ª tanda del robot
+
+**Herramienta:** OpenCode · MiMo-V2.6-Flash Free
+
+**Prompt del plan (agente Build):**
+«las manos siguen sin tener dedos se necesita para coger la chispa sino sera
+antinautural luego la sonrisa esta como muy obligda ponle como una boca con
+2 lavios o he visto algunos que la boca es un lcd o led que simulan la boca
+deser mas natural, Ponle algun logo de Ya que informatica te puesto la imagen
+en capturas , y puedes cambiar el color a un verde ecologico . y suaviza las
+formas del robot sobre todo el cuerpo parece un bidon puesto ahi.»
+*(Dos preguntas antes de tocar nada: el usuario eligió **logo Windows** —la
+referencia `robot_c.jpg`— y **verde solo en acentos** —ojos y labios—.)*
+
+**Qué corregí del plan:**
+- Dedos: la mano era una caja lisa → palma + **4 dedos** + **pulgar** girado
+  40°, prismas con `_contorno_estadio` (el mismo truco que los pies): el
+  hueco dibuja los dedos sin materiales ni llamadas extra.
+- Boca: eligió los **dos labios** (el LCD/LED cambiaría de expresión y eso
+  pediría lógica por fotograma fuera del guion; con clips no se puede) →
+  `_puntos_boca` devuelve la trayectoria de cada labio sobre la elipse de la
+  cara (las constantes `CARA_CENTRO`/`CARA_SEMIEJES` pasan a ser de los dos);
+  labio superior fino e inferior más grueso, con 0,008 de hueco. Tras el
+  primer render el ancho pasó de 0,13 a **0,115**: más ancho, se salía de la
+  cara negra y rozaba el ojo.
+- Logo: el disco de pecho → **las cuatro ventanas de Windows** en azul
+  `#0078d4` (4.º material; el presupuesto aguanta: 187 de 200 llamadas).
+- Verde: `COLOR_OJO` amarillo → **`COLOR_ACENTO` verde ecológico `#3ddc84`**
+  en ojos y labios; el cuerpo sigue blanco (lo tiñe el juego por jugador).
+- Bidón: `_cilindro_bm` → helper nuevo **`_revolucion_bm`** con perfil de
+  radio variable: caderas, cintura, pecho y cantos redondeados. De paso se
+  quitó `_caja_bm`, que quedó sin uso tras el cambio de manos.
+
+**Diffs que rechacé o deshice (/undo) y por qué:**
+Ninguno. Sí un ajuste tras mirar el render (el ancho de la boca).
+
+**Funcionaba a la primera:** sí, con el ajuste del ancho de boca.
+
+**Qué aprendí:** para juzgar detalles de un centímetro (labios, dedos) la
+captura del juego no basta —el robot ocupa 60 px—: hice un guion temporal de
+Blender que ejecuta `robot.py` y luego renderiza tres tomas de cerca (cara,
+cuerpo y mano) con Cycles: misma fuente de verdad que el GLB, sin montar el
+juego.
+
+### 2026-12-07 Sesión 3 · Revisión de código: arreglos, andar/correr, zoom y manos redondeadas
+
+**Herramienta:** OpenCode · MiMo-V2.6-Flash Free
+
+**Prompt del plan (agente Build):**
+Revisión de código de la sesión 3 (5 hallazgos) y, tras elegir el usuario,
+arreglar ya los tres primeros —la cámara sin `lookAt` en el primer
+fotograma, la tecla perdida tras un alt-tab y `desktop.ini`/imágenes
+sueltas sin ignorar— más tres peticiones nuevas: **F para correr** (W anda
+siempre; Mayúsculas sigue siendo embestida), **zoom con la rueda del
+ratón** y **manos «más redondeadas y funcionales: debe llevar la
+chispa»**. Los dos hallazgos latentes (acople aire-clip Jump y spawn por
+`azotea.apariciones`) quedan anotados en el check para la sesión 4.
+
+**Qué corregí del plan:**
+- Cámara: `camara.lookAt(mirada)` al crearla — sin él, el primer frame se
+  pintaba con la rotación por defecto de three (hacia −Z), torcido.
+- Entrada: `teclas.add` se movió ANTES del chequeo de `repeat` — si se
+  cambia de ventana con una tecla pulsada, al volver el navegador la
+  entrega como `repeat` y la tecla quedaba muerta hasta soltarla.
+- `.gitignore`: `desktop.ini` e imágenes sueltas en `capturas/` (el
+  `captura.png` que se sube sigue subido).
+- Andar/correr: campo nuevo `correr` en `Entrada` —tecla **F** mantenida;
+  en mando, stick a tope con `controlUmbralCorrer`—; `control.ts` ya no
+  decide por el empuje: anda siempre y corre solo cuando se pide.
+  Mayúsculas no cambia (ADR-017 y la tabla de `diseno.md` intactas); se
+  descartó Ctrl porque Ctrl+W cerraría la pestaña.
+- Zoom: campo `zoom` en `Entrada` (rueda acumulada por paso, tope de ±3
+  muescas) y `distancia` variable en `camara.ts` con los números nuevos
+  `camaraZoomPaso/Mín/Máx` (0,8 / 2,5 / 12 m) en `config.ts`.
+- Manos: en `robot.py`, palma y dedos de canto → **elipsoides**
+  (`_esfera_bm`) con `MANO_AGARRE_GRADOS = 35`: dedos y pulgar girados
+  hacia la palma en agarre suave que sujeta la chispa (a 25° no la
+  envolvían). Mismas 6 piezas por mano → mismas llamadas de dibujo.
+
+**Diffs que rechacé o deshice (/undo) y por qué:**
+Ninguno. Sí un ajuste tras mirar el render: el ángulo de agarre, de 25° a
+35°.
+
+**Funcionaba a la primera:** sí — `npx tsc --noEmit` y `npm run build`
+en verde, `npm run captura` sin errores (187 llamadas, 40 696
+triángulos) y el GLB regenerado a la primera (3 650 vértices, 7 112
+triángulos, 274 kB). Los controles nuevos, con fotos sin pantalla: W
+anda, F+W corre ~3× más lejos y la rueda acerca/aleja hasta el límite.
+
+**Qué aprendí:** a 1 fps (SwiftShader) el bucle con tope simula ~0,08 s
+por segundo real, así que una prueba de teclas de 1 s no se ve en las
+fotos —hay que sostenerlas ~15 s—; y para juzgar si una mano «sujeta»
+algo hay que renderizar con el objeto de prueba dentro del agarre, la
+mano sola no dice nada.
+
+**Segunda petición del mismo día — «los dedos no se han quedado
+naturales y están muy cuadrados» (rediseño de dedos):**
+
+- Diagnóstico con renders nuevos (mejor encuadre): los dedos eran
+  elipsoides idénticos —todos igual de largos, rectos, sin adelgazar,
+  puntas romas y con solo 4 mm de hueco—, así que de piezas separadas
+  se leían como una fila de paletas; además curvaban hacia +Y, el
+  DORSO, y de espaldas se veían de canto.
+- Arreglo en `robot.py`: helper nuevo `_dedo_bm(largo, radio)` —una
+  revolución con `_revolucion_bm` cuyo perfil se **adelgaza** desde el
+  nudillo hasta la punta redonda—. Cada dedo con su longitud y grosor
+  (índice 0,125 · medio 0,135 · anular 0,130 · meñique 0,110; radios
+  0,014–0,016), abanico leve (−2° / 0° / +4° / +7° con el signo del
+  lado: el índice va SIEMPRE junto al pulgar) y rotación sobre su BASE
+  (X = 180 − `MANO_AGARRE_GRADOS` = −145°) para que cuelga del nudillo
+  y no quede flotando. El pulgar es `_dedo_bm(0,105, 0,019)` con
+  `PULGAR_AGARRE_GRADOS` y 18° de abanico. Sigue siendo 1 pieza por
+  dedo y el mismo material: 6 por mano, mismas llamadas de dibujo.
+- Orientación de la mano (2.ª corrección del mismo día, más abajo): la
+  palma mira a **+Y**, hacia donde camina el robot.
+- Verificado: renders de palma, dorso, lateral y 3/4 con la chispa de
+  prueba en el agarre, más el robot entero; GLB regenerado (4 090
+  vértices, 7 992 triángulos, 316 kB) y `npm run captura` en verde
+  (**187 llamadas y 42 456 triángulos**; presupuesto 200 / 300 000).
+  No se tocó TypeScript.
+
+**Tercera petición del mismo día — «las manos al revés, los dedos
+gordos van hacia dentro no hacia fuera» (orientación de la mano):**
+
+- Diagnóstico **por datos, no por renders**: malla deformada con el clip
+  Idle en el fotograma 0 → la cara va de Y +0,140 a +0,340 y el logo de
+  +0,137 a +0,151, o sea que **la cara mira a +Y**, mientras que la
+  cámara del juego va en −Y (detrás). Con la palma en −Y los pulgares
+  apuntaban hacia el cuerpo y, de espaldas, se veían las palmas.
+- Arreglo en `robot.py` (mismo material, mismas 6 piezas por mano →
+  mismas llamadas):
+  1. Dedos: rotación sobre la base con `MANO_AGARRE_GRADOS − 180`
+     (−145°) → se curvan hacia **+Y**, la palma y la dirección de la
+     marcha.
+  2. Pulgar: el giro en Y pasa de `signo * 18` a **`-signo * 18`** —con
+     el signo directo la punta entraba hacia el cuerpo (−X en la mano
+     derecha); con el negado sale hacia **fuera** (+X), en el borde
+     exterior de la palma.
+  3. Comentarios de `robot.py` actualizados con el porqué («las manos
+     al revés» cita la petición del 2026-12-07).
+- Verificado con **renders de referencia** —lateral de la mano derecha
+  (los dedos curvan hacia delante), frontal (se ve la palma) y detrás
+  (se ve el dorso)—, más cenital sobre la mano; `npx tsc --noEmit` y
+  `npm run build` en verde; GLB regenerado (4 090 vértices, 7 992
+  triángulos, 316 kB) y `npm run captura` en verde (**187 llamadas y
+  42 456 triángulos**; presupuesto 200 / 300 000). No se tocó
+  TypeScript.
 
 <!-- Los prompts se van añadiendo a partir de aquí, en orden cronológico. -->
 
@@ -643,5 +925,6 @@ Y los de las guías de sesión:
 4. ~~**El guion de Blender** — `azotea.py` → `azotea.glb` (sesión 2).~~ ✅ registrado (2026-12-02)
 5. ~~**La carga del GLB** por `userData` (sesión 2).~~ ✅ registrado (2026-12-02)
 6. ~~**La textura en canvas** y **el cielo** (sesión 2).~~ ✅ registrado (2026-12-02)
-7. **Mirar antes de escribir** (`robot.glb`), **Personaje**, **Entrada**, **Cámara** (sesión 3).
-8. **Rapier**, **las reglas puras**, **los rivales**, **simular 60 s** (sesión 4).
+7. ~~**Mirar antes de escribir** (`robot.glb`) y **Personaje** (sesión 3).~~ ✅ registrado (2026-12-05)
+8. ~~**Entrada** y **Cámara** (sesión 3).~~ ✅ registrado (2026-12-06)
+9. **Rapier**, **las reglas puras**, **los rivales**, **simular 60 s** (sesión 4).

@@ -68,7 +68,7 @@ comando ejecutado). Opcional.
 | 003 | Servidor del centro (mismo origen que Supabase; sin CORS) | 01 | aceptada |
 | 004 | El escenario, con un guion de Blender | 02 | aceptada |
 | 005 | Propiedades, no nombres (userData, no `caja.001`) | 02 | aceptada |
-| 006 | Robot CC0 en vez de Mixamo | 03 | aceptada |
+| 006 | El robot es nuestro: guion propio en vez de Mixamo o RobotExpressive | 03 | aceptada |
 | 007 | La animación la decide el estado, no las teclas | 03 | aceptada |
 | 008 | Las reglas son lógica pura (sin three, DOM ni red) | 04 | aceptada |
 | 009 | Los robots no chocan entre sí: el contacto es la embestida | 04 | aceptada |
@@ -84,11 +84,12 @@ comando ejecutado). Opcional.
 > Letra **D** = decisión de diseño tomada el 2026-11-28 en la entrevista de
 > diseño (ver `docs/diseno.md` §7 Historial). Las 001-010 son del curso.
 
-> ✅ Hecho: ADR-0001 a 0003 (sesión 1) y ADR-0004, 0005 (sesión 2) ya tienen
-> fichero propio en esta carpeta (`0001-vite-typescript-three.md`,
+> ✅ Hecho: ADR-0001 a 0003 (sesión 1), ADR-0004, 0005 (sesión 2) y ADR-0006,
+> 0007 (sesión 3) ya tienen fichero propio en esta carpeta (`0001-vite-typescript-three.md`,
 > `0002-bucle-paso-fijo.md`, `0003-servidor-del-centro.md`,
-> `0004-escenario-con-guion-de-blender.md`, `0005-propiedades-no-nombres.md`).
-> Pendiente: los ADR-0006 a 0017 (sesiones 3-4 y decisiones de diseño), al
+> `0004-escenario-con-guion-de-blender.md`, `0005-propiedades-no-nombres.md`,
+> `0006-robot-propio-por-guion.md`, `0007-animacion-la-decide-el-estado.md`).
+> Pendiente: los ADR-0008 a 0017 (sesión 4 y decisiones de diseño), al
 > iniciar esas partes del proyecto.
 
 ## Plantilla de fichero por ADR

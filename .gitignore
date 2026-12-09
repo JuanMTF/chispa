@@ -10,6 +10,13 @@ dist/
 # Sistema
 *.log
 Thumbs.db
+desktop.ini
+
+# Referencias y descargas sueltas en capturas/ (las capturas del juego
+# que se suben son los .png que deja herramientas/captura.mjs)
+capturas/*.jpg
+capturas/*.jpeg
+capturas/*.webp
 
 # Restos de Python (los diagnósticos importan el guion de Blender)
 __pycache__/

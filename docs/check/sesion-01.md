@@ -11,7 +11,7 @@
 
 ---
 
-## Estado de la sesión (revisado 2026-11-29)
+## Estado de la sesión (revisado 2026-12-05)
 
 - ✅ **Paso 1 · Diseño** — `docs/diseno.md` creado (v0.1) con idea, bucle, reglas con números, controles y filtro de alcance.
 - ✅ **Paso 2 · Vite + TS + Three** — proyecto montado 2026-11-28: `npm run build` en verde.
@@ -25,8 +25,8 @@
   rellenar `RUTA_REMOTA` y ejecutarlo en el instituto, con cable.
 - ⬜ **Pendiente: paso 7** — comprobar `https://titan/juegos/chispa/` (solo
   se puede desde la red del centro).
-- ⬜ **Conceptos del laboratorio** — leer las escenas enlazadas de la web del curso.
-- ⬜ **Para comprobarlo** — comprobaciones visuales + el tag `sesion-01`.
+- ✅ **Conceptos del laboratorio** — cerrados como **nA** (repaso en la web del curso; no es código del juego) (2026-12-05).
+- 🟡 **Para comprobarlo** — comprobaciones verificadas 2026-12-05 (servidor, resize, paso fijo); **falta el tag `sesion-01`**.
 - ✅ **Los 3 prompts** de la sesión registrados en `docs/prompts/prompts.md`.
 
 ---
@@ -88,10 +88,10 @@ En `src/mundo/escena.ts`, las cuatro piezas que necesita cualquier escena de Thr
 
 Recuerdos de la cámara (concepto):
 
-- [ ] Campo de visión estrecho → efecto teleobjetivo, todo parece cerca
-- [ ] Campo de visión amplio → entra más escena, las cosas se alejan
-- [ ] Planos cercano y lejano → solo se dibuja lo que queda entre ellos
-- [ ] Cámara ortográfica → sin perspectiva; estrategia, puzles, 2,5D
+- [x] Campo de visión estrecho → efecto teleobjetivo, todo parece cerca — **nA** · repaso en la web del curso (en el juego: `config.fov = 70`)
+- [x] Campo de visión amplio → entra más escena, las cosas se alejan — **nA** · repaso en la web del curso (en el juego: `config.fov = 70`)
+- [x] Planos cercano y lejano → solo se dibuja lo que queda entre ellos — **nA** · repaso en la web del curso (en el juego: `config.cerca` / `config.lejos`)
+- [x] Cámara ortográfica → sin perspectiva; estrategia, puzles, 2,5D — **nA**: no aplica (el juego usa cámara en perspectiva)
 
 ---
 
@@ -175,20 +175,20 @@ Cada una queda apuntada en el registro de decisiones del juego, con su porqué.
 
 Cada uno lleva a su escena del Laboratorio 3D (enlazados en la web del curso):
 
-- [ ] 🧊 Un mundo con tres ejes (X rojo, Y verde = altura, Z azul; una posición es siempre `(x, y, z)` desde el origen)
-- [ ] 🧊 Posición, rotación y escala
-- [ ] 🧊 El grafo de escena: padres e hijos
-- [ ] 🧊 La cámara por dentro
+- [x] 🧊 Un mundo con tres ejes (X rojo, Y verde = altura, Z azul; una posición es siempre `(x, y, z)` desde el origen) — **nA** · repaso en la web del curso
+- [x] 🧊 Posición, rotación y escala — **nA** · repaso en la web del curso
+- [x] 🧊 El grafo de escena: padres e hijos — **nA** · repaso en la web del curso
+- [x] 🧊 La cámara por dentro — **nA** · repaso en la web del curso
 
 ---
 
 ## Para comprobarlo
 
-- [ ] El cubo gira a la misma velocidad aunque el contador de fps baje (paso fijo)
-- [ ] Al cambiar el tamaño de la ventana, la imagen no se deforma
-- [ ] `npm run dev` arranca sin errores
-- [x] `node herramientas/captura.mjs` deja `capturas/captura.png` ✅ 2026-11-28 (verificado mirando la imagen)
-- [ ] Se ha etiquetado el final: `git tag sesion-01`
+- [x] El cubo gira a la misma velocidad aunque el contador de fps baje (paso fijo) ✅ 2026-12-05 por código: `src/nucleo/bucle.ts` (paso fijo 1/60 + tope anti-tormenta) y ADR-0002. *El cubo ya no existe: la azotea lo sustituyó en la sesión 2.*
+- [x] Al cambiar el tamaño de la ventana, la imagen no se deforma ✅ 2026-12-05 por código: `alRedimensionar` en `src/mundo/escena.ts` recalcula el aspecto.
+- [x] `npm run dev` arranca sin errores ✅ 2026-12-05: `npm run captura` arrancó el servidor y cargó la escena sin errores de consola (188 llamadas · 26 776 triángulos).
+- [x] `node herramientas/captura.mjs` deja `capturas/captura.png` ✅ 2026-11-28 (verificado mirando la imagen; otra vez el 2026-12-05)
+- [ ] Se ha etiquetado el final: `git tag sesion-01` — ⚠️ **falta**: solo existe la etiqueta `sesion-02`. Al terminar la sesión, el responsable etiqueta la última commit de la sesión 1: `git tag sesion-01 9b283d1`
 
 Terminal (en la carpeta del juego):
 
@@ -204,4 +204,4 @@ node herramientas/captura.mjs    # deja capturas/captura.png
 Ninguno se ve en el resultado final, pero conviene recordarlos.
 
 - [x] **Sin tarjeta gráfica, WebGL no arranca** → en un servidor o contenedor hay que lanzar Chromium con `--use-angle=swiftshader` para que dibuje por software. ✅ ya aplicado en `herramientas/captura.mjs` (2026-11-28)
-- [ ] **Publicado en una subcarpeta, sale en blanco** → sin `base: "./"` en `vite.config.ts`, el navegador busca los ficheros en la raíz del servidor.
+- [x] **Publicado en una subcarpeta, sale en blanco** → sin `base: "./"` en `vite.config.ts`, el navegador busca los ficheros en la raíz del servidor. ✅ ya aplicado en `vite.config.ts` (2026-12-05)

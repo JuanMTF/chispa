@@ -1,8 +1,8 @@
 // La escena: las piezas que necesita cualquier escena de Three.js para verse
-// (sesión 1) más la cámara que da vueltas alrededor de la azotea (sesión 2).
-// El cubo, el suelo y la rejilla de la sesión 1 los sustituye la azotea.
+// (sesión 1). El cubo, el suelo y la rejilla los sustituye la azotea (sesión
+// 2) y la cámara que miraba la azotea la sustituye la de tercera persona
+// (sesión 3, `src/mundo/camara.ts` es quien la coloca y la mueve).
 import * as THREE from "three";
-import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { config } from "../config";
 
 /** Las piezas que el bucle necesita para dibujar cada frame. */
@@ -10,7 +10,6 @@ export interface Escena {
   escena: THREE.Scene;
   camara: THREE.PerspectiveCamera;
   renderizador: THREE.WebGLRenderer;
-  controles: OrbitControls;
 }
 
 /**
@@ -34,7 +33,7 @@ export function crearEscena(contenedor: HTMLElement): Escena {
     config.cerca, // solo se dibuja lo que queda entre los dos planos
     config.lejos,
   );
-  camara.position.set(...config.camaraPosicion); // vista de tres cuartos sobre la azotea
+  // La coloca `src/mundo/camara.ts` (tercera persona), antes del primer frame.
 
   // La escena y su fondo (tono oscuro, pero las piezas iluminadas no se ven negras).
   const escena = new THREE.Scene();
@@ -61,13 +60,6 @@ export function crearEscena(contenedor: HTMLElement): Escena {
   // Compensa el sesgo en caras de canto: sin él, la torre sale rayada.
   sol.shadow.normalBias = config.normalBias;
 
-  // OrbitControls: la cámara que se mueve con el ratón (clic para capturarlo).
-  // Mira a media altura, girado hacia el norte: ahí están la isla y el
-  // puente; apuntando al centro exacto se salían por el borde de la imagen.
-  const controles = new OrbitControls(camara, renderizador.domElement);
-  controles.target.set(...config.camaraMirada);
-  controles.enableDamping = true; // movimiento con retardo, más suave
-
   // Al cambiar el tamaño de la ventana hay que recalcular el aspecto:
   // si no, la imagen se deforma (check de «para comprobarlo»).
   const alRedimensionar = (): void => {
@@ -79,5 +71,5 @@ export function crearEscena(contenedor: HTMLElement): Escena {
 
   escena.add(relleno, sol);
 
-  return { escena, camara, renderizador, controles };
+  return { escena, camara, renderizador };
 }
